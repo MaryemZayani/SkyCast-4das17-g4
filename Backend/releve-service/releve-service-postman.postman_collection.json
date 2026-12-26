@@ -1,0 +1,217 @@
+{
+  "info": {
+    "_postman_id": "9ef9cc77-b52e-4e31-b89c-7f6d5bd65104",
+    "name": "Releve Service - CRUD",
+    "description": "Collection de tests CRUD pour les resumes journaliers et les releves. Demarrez le service sur le port 8084 avant l'execution.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "resumeId",
+      "value": "1"
+    },
+    {
+      "key": "releveId",
+      "value": "1"
+    },
+    {
+      "key": "stationId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Resumes journaliers",
+      "item": [
+        {
+          "name": "Lister les resumes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/resumes-journaliers"
+          }
+        },
+        {
+          "name": "Creer un resume",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Resume cree (HTTP 201)', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('resumeId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stationId\": {{stationId}},\n  \"jour\": \"2026-12-10\",\n  \"tempMin\": 10.5,\n  \"tempMax\": 24.0,\n  \"tempMoyenne\": 17.2,\n  \"humiditeMoyenne\": 65.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/resumes-journaliers"
+          }
+        },
+        {
+          "name": "Consulter un resume",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/resumes-journaliers/{{resumeId}}"
+          }
+        },
+        {
+          "name": "Modifier un resume",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stationId\": {{stationId}},\n  \"jour\": \"2026-12-10\",\n  \"tempMin\": 9.5,\n  \"tempMax\": 25.0,\n  \"tempMoyenne\": 18.0,\n  \"humiditeMoyenne\": 60.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/resumes-journaliers/{{resumeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Releves",
+      "item": [
+        {
+          "name": "Lister les releves",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/releves"
+          }
+        },
+        {
+          "name": "Creer un releve",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Releve cree (HTTP 201)', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('releveId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateReleve\": \"2026-12-10T12:30:00\",\n  \"humidite\": 68.5,\n  \"vitesseVent\": 12.3,\n  \"temperature\": 18.7,\n  \"directionVent\": 210.0,\n  \"pression\": 1013.2,\n  \"stationId\": {{stationId}},\n  \"resumeJournalier\": {\n    \"id\": {{resumeId}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/releves"
+          }
+        },
+        {
+          "name": "Consulter un releve",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/releves/{{releveId}}"
+          }
+        },
+        {
+          "name": "Lister les releves d'une station",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/releves/station/{{stationId}}"
+          }
+        },
+        {
+          "name": "Modifier un releve",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateReleve\": \"2026-12-10T14:00:00\",\n  \"humidite\": 60.0,\n  \"vitesseVent\": 15.0,\n  \"temperature\": 20.5,\n  \"directionVent\": 220.0,\n  \"pression\": 1012.0,\n  \"stationId\": {{stationId}},\n  \"resumeJournalier\": {\n    \"id\": {{resumeId}}\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/releves/{{releveId}}"
+          }
+        },
+        {
+          "name": "Supprimer un releve",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/releves/{{releveId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nettoyage",
+      "item": [
+        {
+          "name": "Supprimer un resume",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/resumes-journaliers/{{resumeId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
