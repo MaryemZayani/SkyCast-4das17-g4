@@ -38,13 +38,11 @@ public class AbonnementAlerteService {
         AbonnementAlerte abonnement = findById(id);
         return new AbonnementDetailsDto(
                 abonnement,
-                null, // utilisateur gere par Keycloak : pas d'appel a auth-service
                 villeClient.getVille(abonnement.getVilleId()));
     }
 
     public AbonnementAlerte create(AbonnementAlerte abonnement) {
         // R1 et R2 : appels SYNCHRONES (Feign), 404 si introuvable
-        referenceValidator.verifierUtilisateur(abonnement.getUtilisateurId());
         referenceValidator.verifierVille(abonnement.getVilleId());
 
         // R3 : il faut une règle active pour ce type d'alerte

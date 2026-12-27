@@ -1,0 +1,42 @@
+name: CI/CD Alerte
+
+on:
+  push:
+    branches: [main]
+    paths: ["Backend/alerte-service/**", ".github/workflows/alerte-ci.yml"]
+  pull_request:
+    paths: ["Backend/alerte-service/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: Compiler alerte-service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Compiler avec Maven
+        run: mvn -B clean package -DskipTests
+        working-directory: Backend/alerte-service
+
+  image:
+    name: Image Docker
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image
+        run: docker build -t ghcr.io/maryemzayani/alerte-service:latest Backend/alerte-service
+      - name: Publier l'image (seulement depuis main)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push ghcr.io/maryemzayani/alerte-service:latest

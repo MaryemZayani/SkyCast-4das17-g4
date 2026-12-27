@@ -1,0 +1,62 @@
+# Depuis le dossier Backend : docker compose -f docker-compose.alerte.yml up -d --build
+services:
+  mongodb:
+    image: mongo:8
+    volumes: ["mongo-data:/data/db"]
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ["15672:15672"]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    ports: ["8180:8080"]
+    volumes: ["./alerte-service/keycloak-import:/opt/keycloak/data/import"]
+
+  eureka:
+    build: ./eureka
+    ports: ["8761:8761"]
+
+  gateway:
+    build: ./gateway-service
+    ports: ["8080:8080"]
+    depends_on: [eureka, keycloak]
+    restart: on-failure
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/SkyCast
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/SkyCast/protocol/openid-connect/certs
+
+  ville-service:
+    build: ./ville-service
+    depends_on: [eureka, keycloak, mongodb, rabbitmq]
+    restart: on-failure
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/SkyCast
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/SkyCast/protocol/openid-connect/certs
+      SPRING_MONGODB_URI: mongodb://mongodb:27017/ville_db
+      SPRING_RABBITMQ_HOST: rabbitmq
+
+  alerte-service:
+    build: ./alerte-service
+    depends_on: [eureka, keycloak, mongodb, rabbitmq]
+    restart: on-failure
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/SkyCast
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/SkyCast/protocol/openid-connect/certs
+      SPRING_MONGODB_URI: mongodb://mongodb:27017/alerte_db
+      SPRING_RABBITMQ_HOST: rabbitmq
+
+volumes:
+  mongo-data:

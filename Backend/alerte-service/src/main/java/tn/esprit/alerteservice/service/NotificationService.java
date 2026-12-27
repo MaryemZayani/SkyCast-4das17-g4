@@ -3,6 +3,7 @@ package tn.esprit.alerteservice.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.alerteservice.event.AlerteCreatedEvent;
+import tn.esprit.alerteservice.exception.ResourceNotFoundException;
 import tn.esprit.alerteservice.model.AbonnementAlerte;
 import tn.esprit.alerteservice.model.Notification;
 import tn.esprit.alerteservice.repository.AbonnementAlerteRepository;
@@ -19,6 +20,21 @@ public class NotificationService {
 
     public List<Notification> findByUtilisateur(Long utilisateurId) {
         return repository.findByUtilisateurId(utilisateurId);
+    }
+
+    public Notification findById(String id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Notification introuvable : " + id));
+    }
+
+    public Notification marquerLue(String id) {
+        Notification notification = findById(id);
+        notification.setLue(true);
+        return repository.save(notification);
+    }
+
+    public void delete(String id) {
+        repository.delete(findById(id));
     }
 
     public int notifierAbonnes(AlerteCreatedEvent event) {
