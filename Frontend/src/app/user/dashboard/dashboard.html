@@ -98,27 +98,8 @@
     </div>
   </article>
   <article class="panel">
-    <header>
-      <h3>Alertes actives (2)</h3>
-      <a routerLink="/user/alertes">Voir →</a>
-    </header>
-    <div class="alert hot">
-      <img src="/temp.svg" alt="">
-      <div>
-        <b>Température élevée</b>
-        <small>Sfax : 42 °C</small>
-      </div>
-      <em>Élevée</em>
-    </div>
-    <div class="alert windy">
-      <img src="/wind.svg" alt="">
-      <div>
-        <b>Vent fort</b>
-        <small>Bizerte : 60 km/h</small>
-      </div>
-      <em>Moyenne</em>
-    </div>
-  </article>
+  <app-alertes-carte lien="/user/alertes" />
+</article>
 </div>
 <section class="metrics">
   @for (m of metrics; track m[0]) {

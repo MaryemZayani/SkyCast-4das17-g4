@@ -1,3 +1,42 @@
-:host {
-  display: block;
-}
+.page{padding:32px 24px;color:#102048}
+header,.row,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+small{color:#1463c8;font-weight:700;letter-spacing:2px}
+h1{margin:4px 0 16px;font-size:40px}
+button{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:linear-gradient(90deg,#0a7de8,#2448e0);color:#fff}
+.light{background:#fff;border:1px solid #d5e0f2;color:#1463c8}
+.soft{background:#e9f3ff;color:#0b5cc4}
+.danger{background:#fdecf1;color:#c0184a}
+.link{background:none;color:#1463c8}
+.tabs{display:inline-flex;gap:8px;background:#fff;padding:6px;border-radius:16px;margin-bottom:20px}
+.tabs button{background:none;color:#40557a}
+.tabs .on{background:linear-gradient(90deg,#0a7de8,#2448e0);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:20px}
+.cards article{background:#fff;border-radius:24px;padding:22px;display:grid;gap:8px}
+.cards .blue{background:linear-gradient(135deg,#0a7ac8,#1746c8);color:#fff}
+.cards span{font-weight:700}
+.cards b{font-size:40px}
+.cards em{font-style:normal;opacity:.7;font-size:14px}
+.click{cursor:pointer}
+.panel{background:#fff;border-radius:22px;padding:22px;overflow-x:auto}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.filters input{flex:1;min-width:220px}
+input,select,textarea{border:1px solid #d5e0f2;border-radius:12px;padding:12px;background:#fafcff;font:inherit}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #edf1f8}
+th{background:#f3f6fd;color:#50658a;font-size:14px}
+.badge{border-radius:20px;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.VERT{background:#e0f7ea;color:#087a45}
+.JAUNE{background:#fff7cc;color:#806600}
+.ORANGE{background:#fff0dc;color:#a85600}
+.ROUGE{background:#ffe3e8;color:#b80f35}
+.overlay{position:fixed;inset:0;z-index:1000;background:#10204866;backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal{background:#fff;border-radius:26px;padding:32px;width:min(600px,100%);display:grid;gap:16px}
+.modal h2{margin:0}
+label{display:grid;gap:6px;font-weight:700;color:#34496e}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.check{display:flex;align-items:center}
+.error{color:#c0184a;margin:0 0 12px}
+footer{border-top:1px solid #edf1f8;padding-top:18px}

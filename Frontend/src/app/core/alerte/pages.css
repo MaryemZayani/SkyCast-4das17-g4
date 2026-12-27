@@ -1,0 +1,29 @@
+.page{padding:32px 24px;color:#102048;max-width:1300px;margin:auto}
+header,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}
+small{color:#1463c8;font-weight:700;letter-spacing:2px}
+h1{margin:4px 0;font-size:40px}
+button{border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:linear-gradient(90deg,#0a7de8,#2448e0);color:#fff}
+.light{background:#fff;border:1px solid #d5e0f2;color:#1463c8}
+.soft{background:#e9f3ff;color:#0b5cc4}
+.danger{background:#fdecf1;color:#c0184a}
+.panel{background:#fff;border-radius:22px;padding:22px;margin-bottom:20px;overflow-x:auto;box-shadow:0 8px 24px #1020480d}
+.filters{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+.filters label{flex:1;min-width:200px;display:grid;gap:6px;font-weight:700}
+input,select{border:1px solid #d5e0f2;border-radius:12px;padding:12px;background:#fafcff;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.card{background:#fff;border-radius:22px;padding:22px;border-top:6px solid #0a7de8;display:grid;gap:10px;align-content:start;box-shadow:0 8px 24px #1020480d}
+.card h2,.card p{margin:0}
+.card em{font-style:normal;color:#6b7c9d;font-size:14px}
+.badge{justify-self:start;border-radius:20px;padding:6px 12px;font-weight:700;font-size:13px}
+.VERT{background:#e0f7ea;color:#087a45;border-color:#16b364}
+.JAUNE{background:#fff7cc;color:#806600;border-color:#eab308}
+.ORANGE{background:#fff0dc;color:#a85600;border-color:#fb8c00}
+.ROUGE{background:#ffe3e8;color:#b80f35;border-color:#e11d48}
+.card.VERT,.card.JAUNE,.card.ORANGE,.card.ROUGE{background:#fff;color:#102048}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #edf1f8}
+th{background:#f3f6fd;color:#50658a;font-size:14px}
+.error{color:#c0184a}

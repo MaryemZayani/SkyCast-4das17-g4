@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
+import { AlertesCarte } from '../../core/alerte/alertes-carte';
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, AlertesCarte],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
