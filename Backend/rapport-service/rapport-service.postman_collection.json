@@ -1,0 +1,290 @@
+{
+  "info": {
+    "name": "SkyCast - Rapports et statistiques",
+    "description": "Mettre un access token Keycloak dans la variable token de la collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "rapportId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Tableau de bord",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/statistiques/tableau-de-bord"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Températures",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/statistiques/temperatures"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Précision des prévisions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/statistiques/precision"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alertes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/statistiques/alertes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/statistiques/stations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Graphique des températures (PNG)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/statistiques/graphiques/temperatures"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Période invalide (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/statistiques/temperatures?debut=2026-12-31&fin=2026-12-01"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Créer un rapport",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/api/rapports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Bilan météo\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('rapportId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lister les rapports",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/rapports"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consulter le rapport",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/rapports/{{rapportId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Télécharger le PDF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/rapports/{{rapportId}}/pdf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Télécharger le fichier Excel",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/api/rapports/{{rapportId}}/excel"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer le rapport",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base}}/api/rapports/{{rapportId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
