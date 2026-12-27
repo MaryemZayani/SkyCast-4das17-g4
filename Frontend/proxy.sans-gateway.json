@@ -1,0 +1,17 @@
+{
+  "/api/releves": {
+    "target": "http://localhost:8084",
+    "secure": false,
+    "pathRewrite": { "^/api": "" }
+  },
+  "/api/resumes-journaliers": {
+    "target": "http://localhost:8084",
+    "secure": false,
+    "pathRewrite": { "^/api": "" }
+  },
+  "/api/villes": { "target": "http://localhost:8082", "secure": false },
+  "/api/stations": { "target": "http://localhost:8083", "secure": false },
+  "/api/previsions": { "target": "http://localhost:8085", "secure": false },
+  "/api/comparaisons": { "target": "http://localhost:8085", "secure": false },
+  "/api/alertes": { "target": "http://localhost:8086", "secure": false }
+}

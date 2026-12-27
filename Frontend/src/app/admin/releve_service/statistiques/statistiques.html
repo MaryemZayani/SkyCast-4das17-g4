@@ -1,48 +1,43 @@
-<section class="content">
-  <small>Mode démonstration</small>
-  <h1>Statistiques</h1>
-  <article class="panel">
-    <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+<section class="page">
+  <div class="entete">
+    <h1>Statistiques</h1>
+    <div class="session">
+      <span>Administrateur : <strong>{{ utilisateur }}</strong></span>
+      <button type="button" class="secondaire" (click)="deconnecter()">Se déconnecter</button>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
-                <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
-                </td>
-              }
-            </tr>
-          }
+  </div>
+
+  @if (erreur()) {
+    <p class="message erreur" role="alert">{{ erreur() }}</p>
+  }
+
+  <article class="panel">
+    <h2>Calculer un résumé journalier</h2>
+    <p class="aide">Si le résumé de ce jour existe déjà, il est mis à jour.</p>
+    <form class="filtres" (ngSubmit)="calculer()">
+      <label>Station
+        @if (stations().length > 0) {
+          <select name="stationId" [(ngModel)]="stationId">
+            <option [ngValue]="null" disabled>Choisir une station</option>
+            @for (station of stations(); track station.id) {
+              <option [ngValue]="station.id">{{ station.nom }}</option>
+            }
+          </select>
+        } @else {
+          <input type="number" min="1" name="stationId" placeholder="Numéro" [(ngModel)]="stationId">
         }
-      </tbody>
-    </table>
+      </label>
+      <label>Jour
+        <input type="date" name="jour" [(ngModel)]="jour">
+      </label>
+      <button type="submit" class="principal" [disabled]="envoi()">Calculer</button>
+    </form>
   </article>
+
+  <app-bilan-releves [releves]="releves()" [resumes]="resumes()" [stations]="stations()" [admin]="true"
+                     (recalculer)="recalculer($event)" (supprimer)="supprimer($event)" />
 </section>
+
+@if (succes()) {
+  <p class="bulle" role="status">{{ succes() }}</p>
+}

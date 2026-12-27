@@ -1,48 +1,76 @@
-<section class="content">
-  <small>Mode démonstration</small>
-  <h1>Relevés</h1>
-  <article class="panel">
-    <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+<section class="page">
+  <div class="entete">
+    <h1>Relevés</h1>
+    <div class="session">
+      <span>Administrateur : <strong>{{ utilisateur }}</strong></span>
+      <button type="button" class="secondaire" (click)="deconnecter()">Se déconnecter</button>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
-                <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
-                </td>
-              }
-            </tr>
-          }
-        }
-      </tbody>
-    </table>
+  </div>
+
+  @if (erreur() && !formulaireOuvert()) {
+    <p class="message erreur" role="alert">{{ erreur() }}</p>
+  }
+
+  <app-dernieres-mesures [releves]="releves()" [stations]="stations()" />
+
+  <article class="panel">
+    <div class="entete">
+      <h2>Toutes les mesures</h2>
+      <button type="button" class="principal" (click)="ouvrirAjout()">Ajouter un relevé</button>
+    </div>
+    <app-tableau-releves [releves]="releves()" [stations]="stations()" [admin]="true"
+                         (modifier)="ouvrirModification($event)"
+                         (supprimer)="supprimer($event)" />
   </article>
 </section>
+
+<!-- Panneau coulissant : ajouter ou modifier -->
+@if (formulaireOuvert()) {
+  <div class="voile" (click)="fermer()"></div>
+  <div class="tiroir" role="dialog" aria-modal="true" aria-labelledby="titre-releve">
+    <h2 id="titre-releve">{{ formulaire.id === undefined ? 'Ajouter un relevé' : 'Modifier le relevé' }}</h2>
+    <form (ngSubmit)="enregistrer()">
+      <label class="large">Station
+        @if (stations().length > 0) {
+          <select name="stationId" [(ngModel)]="formulaire.stationId">
+            <option [ngValue]="null" disabled>Choisir une station</option>
+            @for (station of stations(); track station.id) {
+              <option [ngValue]="station.id">{{ station.nom }}</option>
+            }
+          </select>
+        } @else {
+          <input type="number" min="1" name="stationId" placeholder="Numéro de la station" [(ngModel)]="formulaire.stationId">
+        }
+      </label>
+      <label class="large">Date et heure
+        <input type="datetime-local" name="dateReleve" [(ngModel)]="formulaire.dateReleve">
+      </label>
+      <label>Température (°C)
+        <input type="number" step="0.1" name="temperature" [(ngModel)]="formulaire.temperature">
+      </label>
+      <label>Humidité (%)
+        <input type="number" step="0.1" name="humidite" [(ngModel)]="formulaire.humidite">
+      </label>
+      <label>Vent (km/h)
+        <input type="number" step="0.1" name="vitesseVent" [(ngModel)]="formulaire.vitesseVent">
+      </label>
+      <label>Direction (0 à 360°)
+        <input type="number" step="1" name="directionVent" [(ngModel)]="formulaire.directionVent">
+      </label>
+      <label class="large">Pression (hPa)
+        <input type="number" step="0.1" name="pression" [(ngModel)]="formulaire.pression">
+      </label>
+      <div class="validation large">
+        @if (erreur()) {
+          <p class="message erreur" role="alert">{{ erreur() }}</p>
+        }
+        <button type="submit" class="principal" [disabled]="envoi()">{{ formulaire.id === undefined ? 'Ajouter' : 'Enregistrer' }}</button>
+        <button type="button" class="secondaire" (click)="fermer()">Annuler</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (succes()) {
+  <p class="bulle" role="status">{{ succes() }}</p>
+}

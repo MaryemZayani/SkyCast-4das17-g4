@@ -1,38 +1,39 @@
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { deconnecter, keycloak } from '../../../core/auth/keycloak';
+import { Releve, ReleveService, ResumeJournalier, Station } from '../../../core/releve/releve.service';
+import { BilanReleves } from '../../../shared/releve/bilan/bilan';
+import { messageErreur } from '../../../shared/releve/outils';
 
+// Utilisateur connecté : consultation seulement
 @Component({
   selector: 'app-statistiques',
-  imports: [FormsModule],
+  imports: [BilanReleves],
   templateUrl: './statistiques.html',
-  styleUrl: './statistiques.css'
+  styleUrls: ['../../../shared/prevision/prevision.css', './statistiques.css']
 })
-export class StatistiquesPage {
-  admin = inject(ActivatedRoute).snapshot.data['admin'] === true;
-  rows: string[] = ["Température moyenne – 25,4 °C"];
-  query = '';
-  draft = '';
-  draftEdit = '';
-  editing = -1;
-  add() {
-    if (this.draft.trim()) {
-      this.rows.push(this.draft.trim());
-      this.draft = '';
-    }
-  }
-  edit(i: number) {
-    this.editing = i;
-    this.draftEdit = this.rows[i];
-  }
-  save(i: number) {
-    if (this.draftEdit.trim()) {
-      this.rows[i] = this.draftEdit.trim();
-      this.editing = -1;
-    }
-  }
-  remove(i: number) {
-    this.rows.splice(i, 1);
-    this.editing = -1;
+export class StatistiquesPage implements OnInit {
+  private releveService = inject(ReleveService);
+
+  utilisateur: string = keycloak.tokenParsed?.['preferred_username'] ?? '';
+  deconnecter = deconnecter;
+
+  releves = signal<Releve[]>([]);
+  resumes = signal<ResumeJournalier[]>([]);
+  stations = signal<Station[]>([]);
+  erreur = signal('');
+
+  ngOnInit() {
+    this.releveService.getAll().subscribe({
+      next: releves => this.releves.set(releves),
+      error: erreur => this.erreur.set(messageErreur(erreur))
+    });
+    this.releveService.getResumes().subscribe({
+      next: resumes => this.resumes.set(resumes),
+      error: erreur => this.erreur.set(messageErreur(erreur))
+    });
+    this.releveService.getStations().subscribe({
+      next: stations => this.stations.set(stations),
+      error: () => this.stations.set([])
+    });
   }
 }

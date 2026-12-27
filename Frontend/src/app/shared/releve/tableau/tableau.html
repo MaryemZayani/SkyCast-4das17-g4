@@ -1,0 +1,75 @@
+<div class="filtres">
+  <label>Station
+    <select (change)="stationChoisie.set($any($event.target).value)">
+      <option value="">Toutes les stations</option>
+      @for (numero of numeros(); track numero) {
+        <option [value]="numero">{{ nomStation(stations(), numero) }}</option>
+      }
+    </select>
+  </label>
+  <label>Jour
+    <input type="date" [value]="jourChoisi()" (change)="jourChoisi.set($any($event.target).value)">
+  </label>
+  @if (jourChoisi()) {
+    <button type="button" class="secondaire" (click)="jourChoisi.set('')">Tous les jours</button>
+  }
+  <span class="total">{{ lignes().length }} {{ lignes().length > 1 ? 'relevés' : 'relevé' }}</span>
+</div>
+
+<div class="defile">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Station</th>
+        <th class="nombre">Température</th>
+        <th class="nombre">Humidité</th>
+        <th class="nombre">Vent</th>
+        <th>Direction</th>
+        <th class="nombre">Pression</th>
+        @if (admin()) {
+          <th>Actions</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of lignes().slice(0, limite()); track r.id) {
+        <tr>
+          <td>{{ dateHeure(r.dateReleve) }}</td>
+          <td>{{ nomStation(stations(), r.stationId) }}</td>
+          <td class="nombre"><strong>{{ mesure(r.temperature, '°C') }}</strong></td>
+          <td class="nombre">{{ mesure(r.humidite, '%') }}</td>
+          <td class="nombre">{{ mesure(r.vitesseVent, 'km/h') }}</td>
+          <td>{{ direction(r.directionVent) }}</td>
+          <td class="nombre">{{ mesure(r.pression, 'hPa') }}</td>
+          @if (admin()) {
+            <td>
+              @if (aConfirmer() === r.id) {
+                <span class="boutons">
+                  Supprimer ce relevé ?
+                  <button type="button" class="danger" (click)="confirmer(r)">Supprimer</button>
+                  <button type="button" (click)="aConfirmer.set(undefined)">Annuler</button>
+                </span>
+              } @else {
+                <span class="boutons">
+                  <button type="button" (click)="modifier.emit(r)">Modifier</button>
+                  <button type="button" class="danger" (click)="aConfirmer.set(r.id)">Supprimer</button>
+                </span>
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td class="vide" [attr.colspan]="admin() ? 8 : 7">Aucun relevé pour ces filtres.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (lignes().length > limite()) {
+  <p class="suite">
+    <button type="button" class="secondaire" (click)="limite.set(limite() + 20)">Afficher 20 relevés de plus</button>
+  </p>
+}

@@ -119,6 +119,9 @@ public class ReleveServiceImpl implements IReleveService {
         } catch (FeignException.NotFound e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "Station introuvable : " + stationId);
+        } catch (FeignException.Unauthorized | FeignException.Forbidden e) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Station refuse l'accès : rôle manquant dans Keycloak");
         } catch (FeignException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "Impossible de communiquer avec Station Service");

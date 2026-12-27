@@ -1,0 +1,91 @@
+<div class="filtres">
+  <label>Station
+    <select (change)="stationChoisie.set($any($event.target).value)">
+      <option value="">Toutes les stations</option>
+      @for (numero of numeros(); track numero) {
+        <option [value]="numero">{{ nomStation(stations(), numero) }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+<div class="chiffres">
+  @for (c of chiffres(); track c.titre) {
+    <div class="chiffre">
+      <span>{{ c.titre }}</span>
+      <strong>{{ c.valeur }}</strong>
+    </div>
+  }
+</div>
+
+<article class="panel">
+  <h2>Résumés journaliers</h2>
+  <p class="aide">Chaque résumé est calculé à partir de tous les relevés d'une station pendant une journée.</p>
+
+  @if (lignes().length === 0) {
+    <p class="vide">Aucun résumé pour le moment.</p>
+  } @else {
+    <p class="legende">
+      <span><i class="trait"></i>De la plus basse à la plus haute</span>
+      <span><i class="point"></i>Moyenne</span>
+    </p>
+    <div class="defile">
+      <table>
+        <thead>
+          <tr>
+            <th>Jour</th>
+            <th>Station</th>
+            <th class="nombre">Min</th>
+            <th class="nombre">Moyenne</th>
+            <th class="nombre">Max</th>
+            <th class="echelle">
+              <span>{{ debut() }} °C</span>
+              <span>{{ fin() }} °C</span>
+            </th>
+            <th class="nombre">Humidité</th>
+            @if (admin()) {
+              <th>Actions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of lignes(); track r.id) {
+            <tr>
+              <td>{{ dateCourte(r.jour) }}</td>
+              <td>{{ nomStation(stations(), r.stationId) }}</td>
+              <td class="nombre">{{ mesure(r.tempMin, '°C') }}</td>
+              <td class="nombre"><strong>{{ mesure(r.tempMoyenne, '°C') }}</strong></td>
+              <td class="nombre">{{ mesure(r.tempMax, '°C') }}</td>
+              <td>
+                @if (r.tempMin !== null && r.tempMax !== null && r.tempMoyenne !== null) {
+                  <span class="axe" aria-hidden="true">
+                    <i class="trait" [style.left.%]="position(r.tempMin)"
+                       [style.right.%]="100 - position(r.tempMax)"></i>
+                    <i class="point" [style.left.%]="position(r.tempMoyenne)"></i>
+                  </span>
+                }
+              </td>
+              <td class="nombre">{{ mesure(r.humiditeMoyenne, '%') }}</td>
+              @if (admin()) {
+                <td>
+                  @if (aConfirmer() === r.id) {
+                    <span class="boutons">
+                      Supprimer ce résumé ?
+                      <button type="button" class="danger" (click)="confirmer(r)">Supprimer</button>
+                      <button type="button" (click)="aConfirmer.set(undefined)">Annuler</button>
+                    </span>
+                  } @else {
+                    <span class="boutons">
+                      <button type="button" (click)="recalculer.emit(r)">Recalculer</button>
+                      <button type="button" class="danger" (click)="aConfirmer.set(r.id)">Supprimer</button>
+                    </span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</article>

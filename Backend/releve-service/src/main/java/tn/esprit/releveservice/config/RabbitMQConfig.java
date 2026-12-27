@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
-    public static final String STATION_QUEUE = "stationQueue";
+    public static final String STATION_QUEUE = "stationReleveQueue";
     public static final String RELEVE_QUEUE = "releveQueue";
 
     @Bean
@@ -18,4 +18,5 @@ public class RabbitMQConfig {
     public Queue releveQueue() {
         return new Queue(RELEVE_QUEUE, true);
     }
+
 }

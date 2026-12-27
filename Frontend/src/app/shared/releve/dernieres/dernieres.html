@@ -1,0 +1,17 @@
+<div class="grille">
+  @for (r of dernieres(); track r.stationId) {
+    <article class="carte">
+      <h3>{{ nomStation(stations(), r.stationId) }}</h3>
+      <small>{{ dateHeure(r.dateReleve) }}</small>
+      <strong>{{ mesure(r.temperature, '°C') }}</strong>
+      <dl class="details">
+        <dt>Humidité</dt>
+        <dd>{{ mesure(r.humidite, '%') }}</dd>
+        <dt>Vent</dt>
+        <dd>{{ mesure(r.vitesseVent, 'km/h') }}</dd>
+        <dt>Pression</dt>
+        <dd>{{ mesure(r.pression, 'hPa') }}</dd>
+      </dl>
+    </article>
+  }
+</div>

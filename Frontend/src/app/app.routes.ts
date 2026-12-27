@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './core/auth/keycloak';
+import { releveGuard } from './core/releve/releve.guard';
 import { PublicLayout as VisiteurLayout } from './visiteur/layout/public-layout';
 import { Home as VisiteurHome0 } from './visiteur/accueil/home';
 import { About as VisiteurAbout1 } from './visiteur/about/about';
@@ -38,8 +39,8 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'villes', component: UserVillesPage2 },
       { path: 'stations', component: UserStationsPage3 },
-      { path: 'releves', component: UserRelevesPage4 },
-      { path: 'statistiques', component: UserStatistiquesPage5 },
+      { path: 'releves', component: UserRelevesPage4, canActivate: [releveGuard('user', 'admin')] },
+      { path: 'statistiques', component: UserStatistiquesPage5, canActivate: [releveGuard('user', 'admin')] },
       { path: 'previsions', component: UserPrevisionsPage6, canActivate: [roleGuard('user', 'admin')] },
       { path: 'alertes', component: UserAlertesPage7 },
       { path: 'profil', component: Profil },
@@ -55,8 +56,8 @@ export const routes: Routes = [
       { path: 'villes', component: AdminVillesPage2, data: { admin: true } },
       { path: 'stations', component: AdminStationsPage3, data: { admin: true } },
       { path: 'capteurs', component: AdminCapteursPage4, data: { admin: true } },
-      { path: 'releves', component: AdminRelevesPage5, data: { admin: true } },
-      { path: 'statistiques', component: AdminStatistiquesPage6 },
+      { path: 'releves', component: AdminRelevesPage5, data: { admin: true }, canActivate: [releveGuard('admin')] },
+      { path: 'statistiques', component: AdminStatistiquesPage6, canActivate: [releveGuard('admin')] },
       { path: 'previsions', component: AdminPrevisionsPage7, data: { admin: true }, canActivate: [roleGuard('admin')] },
       { path: 'alertes', component: AdminAlertesPage8, data: { admin: true } },
       { path: 'utilisateurs', component: AdminUtilisateursPage9, data: { admin: true } }

@@ -1,38 +1,36 @@
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { deconnecter, keycloak } from '../../../core/auth/keycloak';
+import { Releve, ReleveService, Station } from '../../../core/releve/releve.service';
+import { DernieresMesures } from '../../../shared/releve/dernieres/dernieres';
+import { TableauReleves } from '../../../shared/releve/tableau/tableau';
+import { messageErreur } from '../../../shared/releve/outils';
 
+// Utilisateur connecté : consultation seulement
 @Component({
   selector: 'app-releves',
-  imports: [FormsModule],
+  imports: [DernieresMesures, TableauReleves],
   templateUrl: './releves.html',
-  styleUrl: './releves.css'
+  styleUrls: ['../../../shared/prevision/prevision.css', './releves.css']
 })
-export class RelevesPage {
-  admin = inject(ActivatedRoute).snapshot.data['admin'] === true;
-  rows: string[] = ["Tunis – 25 °C", "Sousse – 24 °C"];
-  query = '';
-  draft = '';
-  draftEdit = '';
-  editing = -1;
-  add() {
-    if (this.draft.trim()) {
-      this.rows.push(this.draft.trim());
-      this.draft = '';
-    }
-  }
-  edit(i: number) {
-    this.editing = i;
-    this.draftEdit = this.rows[i];
-  }
-  save(i: number) {
-    if (this.draftEdit.trim()) {
-      this.rows[i] = this.draftEdit.trim();
-      this.editing = -1;
-    }
-  }
-  remove(i: number) {
-    this.rows.splice(i, 1);
-    this.editing = -1;
+export class RelevesPage implements OnInit {
+  private releveService = inject(ReleveService);
+
+  utilisateur: string = keycloak.tokenParsed?.['preferred_username'] ?? '';
+  deconnecter = deconnecter;
+
+  releves = signal<Releve[]>([]);
+  stations = signal<Station[]>([]);
+  erreur = signal('');
+
+  ngOnInit() {
+    this.releveService.getAll().subscribe({
+      next: releves => this.releves.set(releves),
+      error: erreur => this.erreur.set(messageErreur(erreur))
+    });
+    // Sans Station, la page marche quand même : on affiche le numéro de la station
+    this.releveService.getStations().subscribe({
+      next: stations => this.stations.set(stations),
+      error: () => this.stations.set([])
+    });
   }
 }
