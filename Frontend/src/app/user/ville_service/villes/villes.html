@@ -1,48 +1,86 @@
-<section class="content">
-  <small>Mode démonstration</small>
-  <h1>Villes</h1>
-  <article class="panel">
-    <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+<header>
+  <div><small>ESPACE UTILISATEUR</small><h1>Consulter les villes</h1></div>
+  <div class="outils">
+    <button (click)="actualiser()" [disabled]="chargement()" aria-label="Actualiser" title="Actualiser">↻</button>
+  </div>
+</header>
+
+@if (erreur()) {
+  <p role="alert">{{ erreur() }} <button (click)="actualiser()">Réessayer</button></p>
+} @else if (chargement() && !lignes().length) {
+  <p role="status">Chargement des villes…</p>
+} @else {
+  <section class="stats" aria-label="Vue d’ensemble">
+    <div><span>Villes</span><strong>{{ lignes().length }}</strong><small class="part">{{ habitants.toLocaleString('fr-FR') }} habitants</small></div>
+    <div><span>Sous alerte</span><strong>{{ enAlerte }}</strong><i class="jauge" aria-hidden="true"><b [style.width.%]="pourcentAlerte"></b></i><small class="part">{{ pourcentAlerte }} % des villes</small></div>
+    <div><span>Stations actives</span><strong>{{ stationsActives }}</strong><small class="part">dans {{ villesEquipees }} villes sur {{ lignes().length }}</small></div>
+    <div><span>Régions</span><strong>{{ regions.length }}</strong><small class="part">dans {{ pays.length }} pays</small></div>
+  </section>
+
+  <section class="liste">
+    <div class="filtres">
+      <input type="search" aria-label="Rechercher" placeholder="Nom, code postal ou région" [(ngModel)]="recherche" (ngModelChange)="page=1">
+      <select aria-label="Pays" [(ngModel)]="filtrePays" (ngModelChange)="filtreRegion=''; page=1">
+        <option value="">Tous les pays</option>
+        @for (p of pays; track p.id) { <option [value]="p.id">{{ p.nom }}</option> }
+      </select>
+      <select aria-label="Région" [(ngModel)]="filtreRegion" (ngModelChange)="page=1">
+        <option value="">Toutes les régions</option>
+        @for (r of regionsFiltre; track r.id) { <option [value]="r.id">{{ r.nom }}</option> }
+      </select>
+      <select aria-label="Niveau d’alerte" [(ngModel)]="filtreNiveau" (ngModelChange)="page=1">
+        <option value="">Tous les niveaux</option>
+        @for (n of codesNiveau; track n) { <option [value]="n">{{ niveaux[n].libelle }}</option> }
+      </select>
+      <button class="lien" (click)="effacer()">Réinitialiser</button>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
-                <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
-                </td>
-              }
-            </tr>
-          }
+
+    @let rows = resultats;
+    @if (rows.length) {
+      <div class="cartes">
+        @for (v of rows.slice((page-1)*taille, page*taille); track v.id) {
+          <article [style.--couleur]="niveaux[niveau(v)].couleur">
+            <div class="haut">
+              <i class="pastille" aria-hidden="true"></i>
+              <div>
+                <h3>{{ v.nom }}</h3>
+                <small>{{ nomRegion.get(v.regionId) || 'Région inconnue' }} · {{ v.codePostal }}</small>
+              </div>
+            </div>
+            <span class="badge" [style.--couleur]="niveaux[niveau(v)].couleur">{{ niveaux[niveau(v)].libelle }}</span>
+            <dl>
+              <dt>Stations actives</dt><dd>{{ v.nbStationsActives ?? 0 }}</dd>
+              <dt>Population</dt><dd>{{ v.population.toLocaleString('fr-FR') }}</dd>
+            </dl>
+            <button class="details" (click)="details(v)">Détails →</button>
+          </article>
         }
-      </tbody>
-    </table>
-  </article>
-</section>
+      </div>
+      <footer>
+        <span>{{ (page-1)*taille+1 }}–{{ page*taille > rows.length ? rows.length : page*taille }} sur {{ rows.length }}</span>
+        @if (rows.length > taille) {
+          <div class="outils">
+            <button [disabled]="page===1" (click)="page=page-1">Précédent</button>
+            @for (n of numerosPages(rows.length, taille); track n) {
+              <button class="numero" [class.actif]="n === page" [attr.aria-current]="n === page ? 'page' : null" (click)="page=n">{{ n }}</button>
+            }
+            <button [disabled]="page*taille>=rows.length" (click)="page=page+1">Suivant</button>
+          </div>
+        }
+      </footer>
+    } @else {
+      <div class="vide">
+        <img src="/city.svg" alt="">
+        <h2>{{ lignes().length ? 'Aucun résultat' : 'Aucune ville enregistrée' }}</h2>
+        @if (lignes().length) { <button (click)="effacer()">Effacer les filtres</button> }
+      </div>
+    }
+  </section>
+}
+
+<dialog #dialogue class="fiche-dialogue" aria-labelledby="titre-fiche">
+  @if (selection; as v) {
+    <app-fiche-ville [ville]="v" [region]="nomRegion.get(v.regionId) ?? ''" [pays]="paysDe(v)" />
+    <footer><span></span><button class="primaire" (click)="dialogue.close()">Fermer</button></footer>
+  }
+</dialog>

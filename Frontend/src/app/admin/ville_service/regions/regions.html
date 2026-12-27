@@ -1,0 +1,79 @@
+@if (succes()) { <p class="ok" role="status">{{ succes() }}</p> }
+@if (erreur()) {
+  <p role="alert">{{ erreur() }} <button (click)="actualiser()">Réessayer</button></p>
+} @else {
+  <section class="liste">
+    <div class="filtres">
+      <input type="search" aria-label="Rechercher une région" placeholder="Nom ou code de la région" [(ngModel)]="recherche">
+      <select aria-label="Pays" [(ngModel)]="filtrePays">
+        <option value="">Tous les pays</option>
+        @for (p of pays; track p.id) { <option [value]="p.id">{{ p.nom }}</option> }
+      </select>
+      <button (click)="actualiser()" [disabled]="chargement()" aria-label="Actualiser" title="Actualiser">↻</button>
+      @if (gestion()) {
+        <button class="primaire" (click)="editer()" [disabled]="chargement() || !pays.length">＋ Ajouter une région</button>
+      }
+    </div>
+    @if (gestion() && !chargement() && !pays.length) {
+      <p class="avis">Créez d’abord un pays dans l’onglet Pays.</p>
+    }
+    @let rows = resultats;
+    @if (chargement() && !lignes().length) {
+      <p role="status">Chargement des régions…</p>
+    } @else if (rows.length) {
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Région</th><th>Code</th><th>Pays</th><th>Villes</th>@if (gestion()) {<th>Actions</th>}</tr></thead>
+          <tbody>
+            @for (r of rows; track r.id) {
+              <tr>
+                <td><strong>{{ r.nom }}</strong></td>
+                <td>{{ r.codeRegion }}</td>
+                <td>{{ nomPays.get(r.paysId) || r.paysId }}</td>
+                <td><span class="compteur">{{ nbVilles.get(r.id) ?? 0 }}</span></td>
+                @if (gestion()) {
+                  <td><div class="outils">
+                    <button (click)="editer(r)">Modifier</button>
+                    <button class="danger" (click)="ouvrir('suppression', r)">Supprimer</button>
+                  </div></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer><span>{{ rows.length }} région{{ rows.length > 1 ? 's' : '' }}</span></footer>
+    } @else {
+      <div class="vide"><img src="/pin.svg" alt=""><h2>{{ lignes().length ? 'Aucun résultat' : 'Aucune région enregistrée' }}</h2></div>
+    }
+  </section>
+}
+
+<dialog #dialogue aria-labelledby="titre-region" (cancel)="sauvegarde() && $event.preventDefault()">
+  @if (action === 'edition') {
+    <form #form="ngForm" (ngSubmit)="form.valid && enregistrer()">
+      <h2 id="titre-region">{{ selection ? 'Modifier la région' : 'Nouvelle région' }}</h2>
+      <div class="grille">
+        <label class="large">Nom<input name="nom" required [(ngModel)]="saisie.nom" placeholder="Grand Tunis"></label>
+        <label>Code<input name="codeRegion" required [(ngModel)]="saisie.codeRegion" placeholder="TUN"></label>
+        <label>Pays<select name="paysId" required [(ngModel)]="saisie.paysId">
+          <option value="">Sélectionner un pays</option>
+          @for (p of pays; track p.id) { <option [value]="p.id">{{ p.nom }}</option> }
+        </select></label>
+      </div>
+      @if (erreurForm()) { <p role="alert">{{ erreurForm() }}</p> }
+      <footer>
+        <button type="button" (click)="dialogue.close()" [disabled]="sauvegarde()">Annuler</button>
+        <button class="primaire" [disabled]="sauvegarde() || form.invalid">{{ sauvegarde() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+      </footer>
+    </form>
+  } @else if (selection; as r) {
+    <h2 id="titre-region">{{ r.nom }}</h2>
+    <p>Supprimer définitivement cette région ? Ville-service refusera si des villes y sont encore rattachées.</p>
+    @if (erreurForm()) { <p role="alert">{{ erreurForm() }}</p> }
+    <footer>
+      <button (click)="dialogue.close()" [disabled]="sauvegarde()">Annuler</button>
+      <button class="rouge" (click)="supprimer()" [disabled]="sauvegarde()">{{ sauvegarde() ? 'Suppression…' : 'Confirmer la suppression' }}</button>
+    </footer>
+  }
+</dialog>

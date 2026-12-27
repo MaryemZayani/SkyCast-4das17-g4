@@ -1,48 +1,74 @@
-<section class="content">
-  <small>Mode démonstration</small>
-  <h1>Villes</h1>
-  <article class="panel">
-    <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+<header>
+  <img src="/city.svg" alt="">
+  <h1>Les villes <span>suivies</span></h1>
+  <p>Consultez les villes couvertes par SkyCast, leur niveau d’alerte météo et le nombre de stations actives.</p>
+</header>
+
+<section aria-labelledby="liste" aria-live="polite">
+  <div class="entete">
+    <div class="titre">
+      <small>Carte des vigilances</small>
+      <h2 id="liste">Villes et alertes
+        @if (villes()?.length) { <span class="total">{{ villes()?.length }} villes</span> }
+      </h2>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
-                <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
-                </td>
-              }
-            </tr>
-          }
+    <div class="filtres">
+      <input type="search" aria-label="Rechercher une ville" placeholder="Rechercher une ville" [(ngModel)]="recherche" (ngModelChange)="page = 1">
+      <select aria-label="Région" [(ngModel)]="region" (ngModelChange)="page = 1">
+        <option value="">Toutes les régions</option>
+        @for (r of regions; track r.id) { <option [value]="r.id">{{ r.nom }}</option> }
+      </select>
+    </div>
+  </div>
+
+  <ul class="legende" aria-label="Légende des niveaux d’alerte">
+    @for (n of codes; track n) {
+      <li [style.--couleur]="niveaux[n].couleur"><i></i>{{ niveaux[n].libelle }}<b>{{ nombre(n) }}</b></li>
+    }
+  </ul>
+
+  @let liste = villes();
+  @if (liste === undefined) {
+    <p class="info">Chargement des villes…</p>
+  } @else if (liste === null) {
+    <p class="info">Les villes sont momentanément indisponibles.</p>
+  } @else if (!liste.length) {
+    <p class="info">Aucune ville n’est encore enregistrée.</p>
+  } @else {
+    @let resultats = filtrer(liste);
+    @if (!resultats.length) {
+      <p class="info">Aucune ville ne correspond à votre recherche.</p>
+    } @else {
+      <div class="cartes">
+        @for (v of resultats.slice((page - 1) * taille, page * taille); track v.id) {
+          <article [style.--couleur]="niveaux[niveau(v)].couleur">
+            <div class="haut">
+              <i class="pastille" aria-hidden="true"></i>
+              <div>
+                <h3>{{ v.nom }}</h3>
+                <small>{{ nomRegion.get(v.regionId) || 'Région inconnue' }} · {{ v.codePostal }}</small>
+              </div>
+            </div>
+            <p class="alerte">{{ niveaux[niveau(v)].libelle }}</p>
+            <dl>
+              <dt>Stations actives</dt><dd>{{ v.nbStationsActives ?? 0 }}</dd>
+              <dt>Population</dt><dd>{{ v.population.toLocaleString('fr-FR') }}</dd>
+            </dl>
+          </article>
         }
-      </tbody>
-    </table>
-  </article>
+      </div>
+      @if (resultats.length > taille) {
+        <nav class="pagination" aria-label="Pagination des villes">
+          <span>{{ (page - 1) * taille + 1 }}–{{ page * taille > resultats.length ? resultats.length : page * taille }} sur {{ resultats.length }}</span>
+          <div>
+            <button [disabled]="page === 1" (click)="page = page - 1">Précédent</button>
+            @for (n of numerosPages(resultats.length, taille); track n) {
+              <button class="numero" [class.actif]="n === page" [attr.aria-current]="n === page ? 'page' : null" (click)="page = n">{{ n }}</button>
+            }
+            <button [disabled]="page * taille >= resultats.length" (click)="page = page + 1">Suivant</button>
+          </div>
+        </nav>
+      }
+    }
+  }
 </section>

@@ -1,0 +1,28 @@
+@let v = ville();
+<div class="fiche" [style.--couleur]="alerte().couleur">
+  <section class="banniere" [class.jaune]="theme() === 'jaune'">
+    <img src="/city.svg" alt="" aria-hidden="true">
+    <small>{{ pays() || 'Pays' }} · {{ region() || 'Région inconnue' }}</small>
+    <h2 id="titre-fiche">{{ v.nom }}</h2>
+    <p>Code postal {{ v.codePostal }}</p>
+  </section>
+
+  <section class="alerte" role="status">
+    <i class="point" aria-hidden="true"></i>
+    <div><strong>{{ alerte().libelle }}</strong><span>{{ message() }}</span></div>
+  </section>
+
+  <section class="tuiles">
+    <div><span>Stations actives</span><strong>{{ v.nbStationsActives ?? 0 }}</strong></div>
+    <div><span>Population</span><strong>{{ v.population.toLocaleString('fr-FR') }}</strong><small>habitants</small></div>
+    <div><span>Heure locale</span><strong>{{ heureLocale() }}</strong><small>{{ v.fuseauHoraire }}</small></div>
+  </section>
+
+  <section class="position">
+    <h3>Position géographique</h3>
+    <div class="coords">
+      <div><span>Latitude</span><strong>{{ latitude() }}</strong></div>
+      <div><span>Longitude</span><strong>{{ longitude() }}</strong></div>
+    </div>
+  </section>
+</div>

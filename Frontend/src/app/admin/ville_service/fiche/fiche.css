@@ -1,0 +1,24 @@
+/* Fiche ville : la couleur suit le niveau d'alerte (--couleur) */
+.fiche { display:flex; flex-direction:column; gap:16px; color:#15244b }
+.banniere { position:relative; overflow:hidden; border-radius:20px; padding:24px 26px; color:white;
+  background:linear-gradient(125deg,#087eea,#244de1) }
+.banniere.jaune { background:linear-gradient(125deg, color-mix(in srgb, #ff8a00 82%, #0b2a6b), #164bc9) }
+.banniere img { position:absolute; right:-6px; bottom:-10px; width:120px; filter:brightness(0) invert(1); opacity:.18 }
+.banniere small { text-transform:uppercase; letter-spacing:.08em; font-weight:700; font-size:12px; opacity:.85 }
+.banniere h2 { margin:6px 0 4px; font-size:32px; line-height:1.1 }
+.banniere p { margin:0; opacity:.9 }
+.alerte { display:flex; gap:14px; align-items:center; padding:14px 18px; border-radius:16px;
+  background:color-mix(in srgb, var(--couleur) 12%, white); border:1px solid color-mix(in srgb, var(--couleur) 35%, white) }
+.alerte .point { width:14px; height:14px; border-radius:50%; background:var(--couleur); flex:none;
+  box-shadow:0 0 0 6px color-mix(in srgb, var(--couleur) 22%, transparent) }
+.alerte strong { display:block; color:color-mix(in srgb, var(--couleur) 70%, #15244b) }
+.alerte span { font-size:13px; color:#536583 }
+.tuiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+.tuiles div, .coords div { background:#f6f9fe; border:1px solid #e3edfa; border-radius:16px; padding:14px 16px }
+.tuiles span, .coords span { display:block; font-size:12px; font-weight:600; color:#60718c }
+.tuiles strong { display:block; font-size:24px; margin-top:6px; color:#0756bd }
+.tuiles small { color:#7a8aa5; font-size:12px }
+.position h3 { margin:0 0 10px; font-size:15px }
+.coords { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.coords strong { display:block; font-size:18px; margin-top:4px }
+@media (max-width:640px) { .tuiles { grid-template-columns:1fr 1fr } .banniere h2 { font-size:26px } }

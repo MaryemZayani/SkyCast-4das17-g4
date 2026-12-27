@@ -1,48 +1,174 @@
-<section class="content">
-  <small>Mode démonstration</small>
-  <h1>Villes</h1>
-  <article class="panel">
-    <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+<header>
+  <div><small>RÉFÉRENTIEL GÉOGRAPHIQUE</small><h1>{{ onglet() === 'villes' ? 'Villes' : onglet() === 'regions' ? 'Régions' : 'Pays' }}</h1></div>
+  @if (onglet() === 'villes') {
+  <div class="outils">
+    <button (click)="actualiser()" [disabled]="chargement()" aria-label="Actualiser" title="Actualiser">↻</button>
+    @if (gestion) {
+      <button class="primaire" (click)="editer()" [disabled]="chargement() || !regions.length">＋ Ajouter une ville</button>
+    }
+  </div>
+  }
+</header>
+
+@if (admin) {
+  <nav class="onglets" role="tablist" aria-label="Référentiel">
+    <button role="tab" [class.actif]="onglet() === 'villes'" [attr.aria-selected]="onglet() === 'villes'" (click)="changerOnglet('villes')">Villes</button>
+    <button role="tab" [class.actif]="onglet() === 'regions'" [attr.aria-selected]="onglet() === 'regions'" (click)="changerOnglet('regions')">Régions</button>
+    <button role="tab" [class.actif]="onglet() === 'pays'" [attr.aria-selected]="onglet() === 'pays'" (click)="changerOnglet('pays')">Pays</button>
+  </nav>
+}
+
+@if (admin && !connecte) {
+  <p class="avis">Connectez-vous avec un compte administrateur pour ajouter, modifier ou supprimer des villes, régions et pays.
+    <button (click)="connecter()">Se connecter</button></p>
+} @else if (admin && !estAdmin) {
+  <p class="avis">Votre compte n’a pas le rôle admin : la liste reste en lecture seule.</p>
+}
+@if (onglet() === 'regions') {
+  <app-regions [gestion]="gestion" />
+} @else if (onglet() === 'pays') {
+  <app-pays [gestion]="gestion" />
+} @else {
+@if (succes()) { <p class="ok" role="status">{{ succes() }}</p> }
+
+@if (erreur()) {
+  <p role="alert">{{ erreur() }} <button (click)="actualiser()">Réessayer</button></p>
+} @else if (chargement() && !lignes().length) {
+  <p role="status">Chargement des villes…</p>
+} @else {
+  <section class="stats" aria-label="Vue d’ensemble">
+    <div><span>Villes</span><strong>{{ lignes().length }}</strong><small class="part">{{ habitants.toLocaleString('fr-FR') }} habitants</small></div>
+    <div class="cliquable" role="button" tabindex="0" [class.actif]="seulementAlertes" [attr.aria-pressed]="seulementAlertes"
+         title="Afficher seulement les villes sous alerte" (click)="basculerAlertes()" (keydown.enter)="basculerAlertes()">
+      <span>Sous alerte</span><strong>{{ enAlerte }}</strong>
+      <i class="jauge" aria-hidden="true"><b [style.width.%]="pourcentAlerte"></b></i><small class="part">{{ pourcentAlerte }} % des villes</small>
+      <small>{{ seulementAlertes ? 'Filtre actif · cliquer pour tout voir' : 'Cliquer pour filtrer' }}</small>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
+    <div><span>Stations actives</span><strong>{{ stationsActives }}</strong><small class="part">dans {{ villesEquipees }} villes sur {{ lignes().length }}</small></div>
+    <div><span>Régions</span><strong>{{ regions.length }}</strong><small class="part">dans {{ pays.length }} pays</small></div>
+  </section>
+
+  <section class="liste">
+    <div class="filtres">
+      <input type="search" aria-label="Rechercher" placeholder="Nom, code postal ou région" [(ngModel)]="recherche" (ngModelChange)="page=1">
+      <select aria-label="Pays" [(ngModel)]="filtrePays" (ngModelChange)="filtreRegion=''; page=1">
+        <option value="">Tous les pays</option>
+        @for (p of pays; track p.id) { <option [value]="p.id">{{ p.nom }}</option> }
+      </select>
+      <select aria-label="Région" [(ngModel)]="filtreRegion" (ngModelChange)="page=1">
+        <option value="">Toutes les régions</option>
+        @for (r of regionsFiltre; track r.id) { <option [value]="r.id">{{ r.nom }}</option> }
+      </select>
+      <select aria-label="Niveau d’alerte" [(ngModel)]="filtreNiveau" (ngModelChange)="page=1">
+        <option value="">Tous les niveaux</option>
+        @for (n of codesNiveau; track n) { <option [value]="n">{{ niveaux[n].libelle }}</option> }
+      </select>
+      <button class="lien" (click)="effacer()">Réinitialiser</button>
+    </div>
+
+    @let rows = resultats;
+    @if (rows.length) {
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th [attr.aria-sort]="tri === 'nom' ? (sens === 1 ? 'ascending' : 'descending') : null"><button class="tri" (click)="trier('nom')">Ville {{ fleche('nom') }}</button></th>
+            <th>Région</th><th>Code postal</th>
+            <th [attr.aria-sort]="tri === 'population' ? (sens === 1 ? 'ascending' : 'descending') : null"><button class="tri" (click)="trier('population')">Population {{ fleche('population') }}</button></th>
+            <th [attr.aria-sort]="tri === 'stations' ? (sens === 1 ? 'ascending' : 'descending') : null"><button class="tri" (click)="trier('stations')">Stations actives {{ fleche('stations') }}</button></th>
+            <th>Alerte</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            @for (v of rows.slice((page-1)*taille, page*taille); track v.id) {
+              <tr>
                 <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
+                  <button class="nom" (click)="ouvrir('detail', v)">
+                    <i class="pastille" [style.--couleur]="niveaux[niveau(v)].couleur" aria-hidden="true"></i>{{ v.nom }}
+                  </button>
                 </td>
-              }
-            </tr>
-          }
+                <td>{{ nomRegion.get(v.regionId) || v.regionId }}</td>
+                <td>{{ v.codePostal }}</td>
+                <td>{{ v.population.toLocaleString('fr-FR') }}</td>
+                <td><span class="compteur">{{ v.nbStationsActives ?? 0 }}</span></td>
+                <td><span class="badge" [style.--couleur]="niveaux[niveau(v)].couleur">{{ niveaux[niveau(v)].libelle }}</span></td>
+                <td><div class="outils">
+                  <button (click)="ouvrir('detail', v)">Détails</button>
+                  @if (gestion) {
+                    <button (click)="editer(v)">Modifier</button>
+                    <button class="danger" (click)="ouvrir('suppression', v)">Supprimer</button>
+                  }
+                </div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer>
+        <span>{{ (page-1)*taille+1 }}–{{ page*taille > rows.length ? rows.length : page*taille }} sur {{ rows.length }}</span>
+        @if (rows.length > taille) {
+          <div class="outils">
+            <button [disabled]="page===1" (click)="page=page-1">Précédent</button>
+            @for (n of numerosPages(rows.length, taille); track n) {
+              <button class="numero" [class.actif]="n === page" [attr.aria-current]="n === page ? 'page' : null" (click)="page=n">{{ n }}</button>
+            }
+            <button [disabled]="page*taille>=rows.length" (click)="page=page+1">Suivant</button>
+          </div>
         }
-      </tbody>
-    </table>
-  </article>
-</section>
+      </footer>
+    } @else {
+      <div class="vide">
+        <img src="/city.svg" alt="">
+        <h2>{{ lignes().length ? 'Aucun résultat' : 'Aucune ville enregistrée' }}</h2>
+        @if (lignes().length) { <button (click)="effacer()">Effacer les filtres</button> }
+      </div>
+    }
+  </section>
+}
+}
+
+<dialog #dialogue [class.fiche-dialogue]="action === 'detail'" aria-labelledby="titre" (cancel)="sauvegarde() && $event.preventDefault()">
+  @if (action === 'edition' && gestion) {
+    <form #form="ngForm" (ngSubmit)="form.valid && enregistrer()">
+      <h2 id="titre">{{ selection ? 'Modifier la ville' : 'Nouvelle ville' }}</h2>
+      <div class="grille">
+        <label class="large">Nom<input name="nom" required [(ngModel)]="saisie.nom"></label>
+        <label>Code postal<input name="codePostal" required [(ngModel)]="saisie.codePostal"></label>
+        <label>Région<select name="regionId" required [(ngModel)]="saisie.regionId">
+          <option value="">Sélectionner une région</option>
+          @for (r of regions; track r.id) { <option [value]="r.id">{{ r.nom }}</option> }
+        </select></label>
+        <label>Latitude (−90 à 90)<input name="latitude" type="number" step="any" min="-90" max="90" required [(ngModel)]="saisie.latitude"></label>
+        <label>Longitude (−180 à 180)<input name="longitude" type="number" step="any" min="-180" max="180" required [(ngModel)]="saisie.longitude"></label>
+        <label>Fuseau horaire<input name="fuseauHoraire" required [(ngModel)]="saisie.fuseauHoraire"></label>
+        <label>Population<input name="population" type="number" min="0" step="1" required [(ngModel)]="saisie.population"></label>
+      </div>
+      <p class="note">Le niveau d’alerte et le nombre de stations actives sont mis à jour automatiquement par Alerte et Station.</p>
+      @if (form.invalid && form.touched) { <p class="avis">Vérifiez les champs obligatoires et les valeurs indiquées.</p> }
+      @if (erreurForm()) { <p role="alert">{{ erreurForm() }}</p> }
+      <footer>
+        <button type="button" (click)="dialogue.close()" [disabled]="sauvegarde()">Annuler</button>
+        <button class="primaire" [disabled]="sauvegarde() || form.invalid">{{ sauvegarde() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+      </footer>
+    </form>
+  } @else if (action === 'detail' && selection; as v) {
+    <app-fiche-ville [ville]="v" [region]="nomRegion.get(v.regionId) ?? ''" [pays]="paysDe(v)" theme="jaune" />
+    <footer>
+      @if (gestion) {
+        <div class="outils">
+          <button (click)="editer(v)">Modifier</button>
+          <button class="danger" (click)="ouvrir('suppression', v)">Supprimer</button>
+        </div>
+      } @else { <span></span> }
+      <button class="primaire" (click)="dialogue.close()">Fermer</button>
+    </footer>
+  } @else if (selection; as v) {
+    <h2 id="titre">{{ v.nom }}</h2>
+    @if (action === 'suppression' && gestion) {
+      <p>Supprimer définitivement cette ville ? Ville-service refusera si des stations y sont encore rattachées.</p>
+      @if (erreurForm()) { <p role="alert">{{ erreurForm() }}</p> }
+      <footer>
+        <button (click)="dialogue.close()" [disabled]="sauvegarde()">Annuler</button>
+        <button class="rouge" (click)="supprimer()" [disabled]="sauvegarde()">{{ sauvegarde() ? 'Suppression…' : 'Confirmer la suppression' }}</button>
+      </footer>
+    }
+  }
+</dialog>

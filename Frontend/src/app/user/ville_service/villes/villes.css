@@ -1,3 +1,17 @@
-:host {
-  display: block;
-}
+/* Cartes colorées de l'espace utilisateur (le reste vient de la page admin) */
+.liste { padding-bottom:6px }
+.cartes { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr)); gap:16px; padding:4px 0 8px }
+article { display:flex; flex-direction:column; gap:14px; background:#fbfdff; border:1px solid #e3edfa; border-top:4px solid var(--couleur); border-radius:16px; padding:18px }
+.haut { display:flex; gap:12px; align-items:center }
+h3 { margin:0; font-size:18px; overflow-wrap:anywhere }
+.haut small { color:#60718c }
+article .badge { align-self:flex-start }
+article dl { grid-template-columns:1fr auto; gap:8px }
+article dd { text-align:right; color:#0756bd }
+.details { margin-top:auto; align-self:stretch; background:#edf5ff; border:none }
+.numero { min-width:42px }
+.numero.actif { color:white; background:linear-gradient(110deg,#087eea,#244de1); border-color:transparent }
+
+/* Fenêtre Détails : plus large, la fiche porte le design */
+dialog.fiche-dialogue { width:min(660px,94vw); padding:18px }
+dialog.fiche-dialogue footer { margin-top:16px }
