@@ -1,0 +1,327 @@
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0a3278;
+  color: white;
+  border-radius: 32px;
+  box-shadow: 0 24px 60px -20px #0b3f9666;
+}
+
+.haut {
+  position: relative;
+  min-height: 390px;
+  padding: 28px 36px 40px;
+}
+
+/* La médina se pose sur le haut du panneau de la semaine */
+.decor {
+  position: absolute;
+  inset: 0 0 372px;
+}
+
+/* Choix de la ville */
+.choix-ville {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 16px;
+  border-radius: 30px;
+  background: white;
+  box-shadow: 0 8px 22px -8px #06285f80;
+}
+
+.choix-ville img {
+  width: 20px;
+  height: 20px;
+}
+
+.choix-ville select {
+  border: 0;
+  padding: 12px 10px;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Jour choisi */
+.date {
+  margin: 30px 0 0;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.mesures {
+  animation: arriver .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.temperature {
+  display: flex;
+  align-items: flex-start;
+  margin: 2px 0 4px;
+  font-size: clamp(84px, 11vw, 138px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.045em;
+}
+
+.temperature span {
+  margin: .32em 0 0 .18em;
+  font-size: .3em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.texte {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.sans {
+  margin-top: 26px;
+  max-width: 24ch;
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La semaine */
+.semaine {
+  position: relative;
+  padding: 16px 18px 20px;
+  background: #0a3278;
+}
+
+.glisse {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6f9be0 transparent;
+}
+
+.grille {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(104px, 1fr));
+  min-width: 728px;
+  height: 336px;
+}
+
+/* Le fond du jour choisi glisse d'une colonne à l'autre */
+.curseur {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / 7);
+  border-radius: 22px;
+  background: linear-gradient(#ffffff2e, #ffffff14);
+  transform: translateX(calc(var(--jour) * 100%));
+  transition: transform .5s cubic-bezier(.3, 1.25, .4, 1);
+}
+
+.courbe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 158px;
+  height: 96px;
+}
+
+.courbe svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.surface {
+  fill: #4f9dff40;
+  animation: apparaitre .9s ease;
+}
+
+.ligne {
+  fill: none;
+  stroke: #ffcf4a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  animation: apparaitre .9s ease;
+}
+
+.ligne.basse {
+  stroke: #7fbcff;
+}
+
+.jour {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 4px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: white;
+  transition: background .25s;
+}
+
+.jour:not(.choisi):hover {
+  background: #ffffff12;
+}
+
+.jour:focus-visible {
+  outline-color: white;
+  outline-offset: -3px;
+}
+
+.nom {
+  font-weight: 600;
+}
+
+.nom::first-letter {
+  text-transform: uppercase;
+}
+
+.nom {
+  display: inline-block;
+}
+
+.numero {
+  font-size: 14px;
+  color: #c6dbfa;
+}
+
+.jour img {
+  width: 52px;
+  height: 52px;
+  margin-top: 6px;
+  transition: transform .5s cubic-bezier(.3, 1.5, .4, 1);
+}
+
+.jour.choisi img {
+  transform: scale(1.22);
+}
+
+.points {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 158px;
+  height: 96px;
+}
+
+.point {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 2px solid #0a3278;
+  background: #ffcf4a;
+}
+
+.point.bas {
+  background: #7fbcff;
+}
+
+.point b {
+  position: absolute;
+  bottom: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 600;
+}
+
+.point.bas b {
+  bottom: auto;
+  top: 11px;
+  font-weight: 400;
+}
+
+.pluie {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #d5e5fc;
+}
+
+.jauge {
+  width: 58px;
+  height: 5px;
+  border-radius: 3px;
+  background: #ffffff29;
+  overflow: hidden;
+}
+
+.jauge i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #7fbcff;
+}
+
+.absente {
+  margin: auto 0;
+  max-width: 9ch;
+  font-size: 14px;
+  color: #c6dbfa;
+}
+
+/* Pendant le chargement */
+.attente {
+  height: 720px;
+  border-radius: 32px;
+  background: linear-gradient(100deg, #cfe2fb 30%, #e6f0ff 50%, #cfe2fb 70%) 0 0 / 220% 100%;
+  animation: briller 1.4s linear infinite;
+}
+
+@keyframes arriver {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes apparaitre {
+  from { opacity: 0; }
+}
+
+@keyframes briller {
+  from { background-position: 100% 0; }
+  to { background-position: -120% 0; }
+}
+
+@media (max-width: 760px) {
+  .scene {
+    border-radius: 24px;
+  }
+
+  .haut {
+    min-height: 400px;
+    padding: 20px 22px 60px;
+  }
+
+  .semaine {
+    padding: 12px 10px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,48 +1,36 @@
-<section class="content">
-  <small>Mode démonstration</small>
-  <h1>Prévisions</h1>
-  <article class="panel">
-    <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+<section class="page">
+  <div class="entete">
+    <h1>Prévisions</h1>
+    <div class="session">
+      <span>Connecté : <strong>{{ utilisateur }}</strong></span>
+      <button type="button" class="secondaire" (click)="deconnecter()">Se déconnecter</button>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
-                <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
-                </td>
-              }
-            </tr>
-          }
-        }
-      </tbody>
-    </table>
-  </article>
+  </div>
+
+  <div class="onglets" [style.--actif]="onglets.indexOf(onglet())">
+    <button type="button" [class.actif]="onglet() === 'semaine'" (click)="onglet.set('semaine')">Semaine</button>
+    <button type="button" [class.actif]="onglet() === 'liste'" (click)="onglet.set('liste')">Toutes les prévisions</button>
+    <button type="button" [class.actif]="onglet() === 'comparaisons'" (click)="onglet.set('comparaisons')">Prévu et mesuré</button>
+  </div>
+
+  @if (erreur()) {
+    <p class="message erreur" role="alert">{{ erreur() }}</p>
+  }
+
+  @switch (onglet()) {
+    @case ('semaine') {
+      <app-semaine-previsions />
+    }
+    @case ('liste') {
+      <article class="panel">
+        <app-tableau-previsions [previsions]="previsions()" [villes]="villes()" />
+      </article>
+    }
+    @case ('comparaisons') {
+      <article class="panel">
+        <h2>Prévu et mesuré</h2>
+        <app-comparaisons-previsions [comparaisons]="comparaisons()" [villes]="villes()" />
+      </article>
+    }
+  }
 </section>

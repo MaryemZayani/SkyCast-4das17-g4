@@ -1,38 +1,45 @@
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { deconnecter, keycloak } from '../../../core/auth/keycloak';
+import { Comparaison, Prevision, PrevisionService } from '../../../core/prevision/prevision.service';
+import { VilleService } from '../../../core/ville/ville.service';
+import { ComparaisonsPrevisions } from '../../../shared/prevision/comparaisons/comparaisons';
+import { SemainePrevisions } from '../../../shared/prevision/semaine/semaine';
+import { TableauPrevisions } from '../../../shared/prevision/tableau/tableau';
+import { Ville, messageErreur } from '../../../shared/prevision/outils';
 
+// Utilisateur connecté : consultation seulement
 @Component({
   selector: 'app-previsions',
-  imports: [FormsModule],
+  imports: [SemainePrevisions, TableauPrevisions, ComparaisonsPrevisions],
   templateUrl: './previsions.html',
-  styleUrl: './previsions.css'
+  styleUrls: ['../../../shared/prevision/prevision.css', './previsions.css']
 })
-export class PrevisionsPage {
-  admin = inject(ActivatedRoute).snapshot.data['admin'] === true;
-  rows: string[] = ["Tunis – 25 °C", "Sfax – 27 °C"];
-  query = '';
-  draft = '';
-  draftEdit = '';
-  editing = -1;
-  add() {
-    if (this.draft.trim()) {
-      this.rows.push(this.draft.trim());
-      this.draft = '';
-    }
-  }
-  edit(i: number) {
-    this.editing = i;
-    this.draftEdit = this.rows[i];
-  }
-  save(i: number) {
-    if (this.draftEdit.trim()) {
-      this.rows[i] = this.draftEdit.trim();
-      this.editing = -1;
-    }
-  }
-  remove(i: number) {
-    this.rows.splice(i, 1);
-    this.editing = -1;
+export class PrevisionsPage implements OnInit {
+  private previsionService = inject(PrevisionService);
+  private villeService = inject(VilleService);
+
+  utilisateur: string = keycloak.tokenParsed?.['preferred_username'] ?? '';
+  deconnecter = deconnecter;
+
+  onglets = ['semaine', 'liste', 'comparaisons'];
+  onglet = signal('semaine');
+  villes = signal<Ville[]>([]);
+  previsions = signal<Prevision[]>([]);
+  comparaisons = signal<Comparaison[]>([]);
+  erreur = signal('');
+
+  ngOnInit() {
+    this.villeService.getAll<Ville>('/api/villes').subscribe({
+      next: villes => this.villes.set(villes),
+      error: erreur => this.erreur.set(messageErreur(erreur))
+    });
+    this.previsionService.getAll().subscribe({
+      next: previsions => this.previsions.set(previsions),
+      error: erreur => this.erreur.set(messageErreur(erreur))
+    });
+    this.previsionService.getComparaisons().subscribe({
+      next: comparaisons => this.comparaisons.set(comparaisons),
+      error: erreur => this.erreur.set(messageErreur(erreur))
+    });
   }
 }

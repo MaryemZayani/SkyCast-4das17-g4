@@ -1,3 +1,217 @@
 :host {
   display: block;
+  padding: 8px;
+}
+
+.panel .entete {
+  margin-bottom: 6px;
+}
+
+/* Planning villes x 7 jours */
+.planning {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) repeat(7, minmax(82px, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+
+.colonne {
+  text-align: center;
+  color: #465578;
+  font-size: 14px;
+}
+
+.nom-ville {
+  font-weight: 600;
+  padding-right: 10px;
+}
+
+.case {
+  height: 64px;
+  border: 2px dashed #a9c4ea;
+  border-radius: 18px;
+  background: transparent;
+  color: #0a5fe0;
+  font-size: 22px;
+  transition: background .2s, border-color .2s, transform .3s cubic-bezier(.3, 1.5, .4, 1);
+}
+
+.case:hover {
+  border-color: #0a5fe0;
+  background: #e3eeff;
+  transform: scale(1.05);
+}
+
+.case.prete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: linear-gradient(150deg, #1782de, #0a55c4);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.case.prete span {
+  display: grid;
+}
+
+.case.prete small {
+  font-weight: 400;
+  color: #d5e5fc;
+}
+
+.case img {
+  width: 34px;
+  height: 34px;
+}
+
+/* Panneau coulissant */
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #0a1f4a66;
+  backdrop-filter: blur(4px);
+  animation: apparaitre .3s ease;
+}
+
+.tiroir {
+  position: fixed;
+  z-index: 21;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: min(440px, calc(100vw - 28px));
+  padding: 28px 28px 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 30px;
+  background: white;
+  box-shadow: 0 30px 80px -20px #0a1f4a99;
+  animation: coulisser .45s cubic-bezier(.2, .9, .25, 1);
+}
+
+.tiroir h2 {
+  margin-bottom: 14px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+form label {
+  display: grid;
+  gap: 7px;
+  font-weight: 500;
+}
+
+form input, form select {
+  width: 100%;
+}
+
+.large {
+  grid-column: 1 / -1;
+}
+
+.conditions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.conditions button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 7px 4px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: #e8f1ff;
+  color: #10163d;
+  font-size: 14px;
+  transition: background .2s, border-color .2s;
+}
+
+.conditions img {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 1px 2px #204d9866);
+}
+
+.conditions button.choisie {
+  border-color: #0a5fe0;
+  background: #d3e4ff;
+}
+
+.valeur {
+  display: flex;
+  justify-content: space-between;
+}
+
+input[type=range] {
+  padding: 0;
+  border: 0;
+  height: 26px;
+  accent-color: #0a5fe0;
+}
+
+/* Les boutons restent visibles en bas du panneau */
+.validation {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 0 24px;
+  background: white;
+}
+
+form .message {
+  width: 100%;
+  margin: 0;
+}
+
+/* Message de réussite */
+.bulle {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: 28px;
+  margin: 0;
+  padding: 15px 26px;
+  border-radius: 30px;
+  color: white;
+  background: #0c6239;
+  font-weight: 500;
+  box-shadow: 0 18px 40px -14px #0c6239;
+  transform: translateX(-50%);
+  animation: monter .45s cubic-bezier(.3, 1.4, .4, 1);
+}
+
+@keyframes apparaitre {
+  from { opacity: 0; }
+}
+
+@keyframes coulisser {
+  from { opacity: .4; transform: translateX(110%); }
+}
+
+@keyframes monter {
+  from { opacity: 0; transform: translate(-50%, 40px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

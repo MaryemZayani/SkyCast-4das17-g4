@@ -1,0 +1,2 @@
+Poppins : police libre, licence SIL Open Font License 1.1
+https://github.com/itfoundry/Poppins

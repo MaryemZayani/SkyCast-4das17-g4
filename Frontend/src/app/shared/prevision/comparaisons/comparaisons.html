@@ -1,0 +1,70 @@
+@if (comparaisons().length === 0) {
+  <p class="vide">
+    {{ admin()
+      ? "Aucune comparaison. Dans « Gérer les prévisions », cliquez sur Comparer à côté d'une prévision."
+      : "Aucune prévision n'a encore été comparée aux mesures des stations." }}
+  </p>
+} @else {
+  <p class="aide">
+    En moyenne, la mesure s'écarte de <strong>{{ nombre(ecartMoyen()) }} °C</strong> de la température prévue.
+    L'écart est calculé avec le milieu de l'intervalle prévu.
+  </p>
+  <p class="legende">
+    <span><i class="trait"></i>Intervalle prévu</span>
+    <span><i class="point"></i>Température mesurée</span>
+  </p>
+  <div class="defile">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Ville</th>
+          <th class="nombre">Prévu</th>
+          <th class="nombre">Mesuré</th>
+          <th class="echelle">
+            <span>{{ debut() }} °C</span>
+            <span>{{ fin() }} °C</span>
+          </th>
+          <th class="nombre">Écart</th>
+          <th>Résultat</th>
+          @if (admin()) {
+            <th>Action</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of comparaisons(); track c.id) {
+          <tr>
+            <td>{{ dateCourte(c.prevision.datePrevision) }}</td>
+            <td>{{ nomVille(villes(), c.prevision.villeId) }}</td>
+            <td class="nombre">{{ nombre(c.prevision.temperatureMin) }} à {{ nombre(c.prevision.temperatureMax) }} °C</td>
+            <td class="nombre">{{ nombre(c.temperatureMesure) }} °C</td>
+            <td>
+              <span class="axe" aria-hidden="true">
+                <i class="trait" [style.left.%]="position(c.prevision.temperatureMin)"
+                   [style.right.%]="100 - position(c.prevision.temperatureMax)"></i>
+                <i class="point" [style.left.%]="position(c.temperatureMesure)"></i>
+              </span>
+            </td>
+            <td class="nombre"><strong>{{ nombre(c.ecart) }} °C</strong></td>
+            <td>
+              <span class="resultat" [class.dehors]="!dansIntervalle(c)">
+                {{ dansIntervalle(c) ? "Dans l'intervalle" : "Hors de l'intervalle" }}
+              </span>
+            </td>
+            @if (admin()) {
+              <td>
+                @if (aConfirmer() === c.id) {
+                  <button type="button" class="danger" (click)="confirmer(c)">Confirmer</button>
+                  <button type="button" (click)="aConfirmer.set(undefined)">Annuler</button>
+                } @else {
+                  <button type="button" class="danger" (click)="aConfirmer.set(c.id)">Supprimer</button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

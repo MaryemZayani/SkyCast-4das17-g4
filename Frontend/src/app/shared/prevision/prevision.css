@@ -1,0 +1,258 @@
+/* Styles communs aux écrans de Prévision (visiteur, user et admin) */
+@font-face {
+  font-family: Poppins;
+  src: url('/polices/poppins-regular.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('/polices/poppins-medium.woff') format('woff');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('/polices/poppins-bold.woff') format('woff');
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+:host {
+  display: block;
+  font-family: Poppins, 'Segoe UI', sans-serif;
+}
+
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+}
+
+.entete h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #465578;
+}
+
+.session strong {
+  color: #10163d;
+}
+
+.panel {
+  margin-bottom: 20px;
+  padding: 26px;
+  border-radius: 28px;
+  box-shadow: 0 18px 44px -26px #0b3f9666;
+  animation: arriver .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.panel h2 {
+  margin-bottom: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.aide {
+  color: #465578;
+  margin-bottom: 18px;
+  max-width: 78ch;
+}
+
+/* Onglets : le fond blanc glisse vers l'onglet choisi */
+.onglets {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 640px;
+  padding: 5px;
+  margin-bottom: 22px;
+  border-radius: 32px;
+  background: #d3e3fb;
+}
+
+.onglets::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 3);
+  border-radius: 28px;
+  background: white;
+  box-shadow: 0 6px 16px -6px #0b3f9680;
+  transform: translateX(calc(var(--actif) * 100%));
+  transition: transform .45s cubic-bezier(.3, 1.2, .4, 1);
+}
+
+.onglets button {
+  position: relative;
+  border: 0;
+  padding: 12px 10px;
+  border-radius: 28px;
+  background: transparent;
+  color: #33426b;
+  font-weight: 500;
+  transition: color .3s;
+}
+
+.onglets button.actif {
+  color: #0057df;
+}
+
+/* Boutons */
+.principal, .secondaire {
+  border: 0;
+  border-radius: 28px;
+  padding: 13px 24px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+
+.principal {
+  color: white;
+  background: #0a5fe0;
+  box-shadow: 0 12px 24px -12px #0a5fe0;
+}
+
+.principal:hover {
+  background: #084fc0;
+}
+
+.principal:active, .secondaire:active {
+  transform: scale(.97);
+}
+
+.secondaire {
+  color: #0756c7;
+  background: #dfebfd;
+}
+
+.secondaire:hover {
+  background: #cfe0fb;
+}
+
+.principal:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+/* Champs */
+select, input {
+  font: inherit;
+  color: #10163d;
+  padding: 12px 14px;
+  border: 1px solid #b4cae6;
+  border-radius: 14px;
+  background: white;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+select:focus, input:focus {
+  outline: 0;
+  border-color: #0a5fe0;
+  box-shadow: 0 0 0 4px #0a5fe026;
+}
+
+/* Messages */
+.message {
+  padding: 15px 20px;
+  border-radius: 18px;
+  margin: 0 0 20px;
+}
+
+.erreur {
+  color: #9d1535;
+  background: #ffe3e9;
+}
+
+.vide {
+  padding: 40px 12px;
+  text-align: center;
+  color: #465578;
+}
+
+/* Tableaux */
+.defile {
+  overflow-x: auto;
+}
+
+table {
+  margin-top: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  color: #465578;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+td {
+  white-space: nowrap;
+  transition: background .2s;
+}
+
+tbody tr:hover td {
+  background: #eaf2ff;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody td:first-child {
+  border-radius: 12px 0 0 12px;
+}
+
+tbody td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+
+.nombre {
+  text-align: right;
+}
+
+@keyframes arriver {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .onglets button {
+    padding: 10px 4px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, .onglets::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

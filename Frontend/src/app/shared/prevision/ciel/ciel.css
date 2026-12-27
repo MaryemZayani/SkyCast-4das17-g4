@@ -1,0 +1,255 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+.ciel, .fond, .couche {
+  position: absolute;
+  inset: 0;
+}
+
+/* Changement de météo : fondu entre deux ciels */
+.fond, .couche {
+  opacity: 0;
+  transition: opacity .9s ease;
+}
+
+.fond.visible, .couche.visible {
+  opacity: 1;
+}
+
+.ciel {
+  background: linear-gradient(170deg, #1f6fc4, #0b3f96);
+}
+
+.fond.ENSOLEILLE {
+  background: linear-gradient(165deg, #0a63c9 0%, #1782de 45%, #45aaf0 100%);
+}
+
+.fond.NUAGEUX {
+  background: linear-gradient(165deg, #3a628f 0%, #4f7fb0 55%, #7ba5cd 100%);
+}
+
+.fond.PLUVIEUX {
+  background: linear-gradient(165deg, #26425f 0%, #35607f 55%, #56839f 100%);
+}
+
+.fond.ORAGEUX {
+  background: linear-gradient(165deg, #1a1d49 0%, #353a78 55%, #5e5c9e 100%);
+}
+
+.fond.NEIGEUX {
+  background: linear-gradient(165deg, #44678f 0%, #638bb5 55%, #93b5d6 100%);
+}
+
+.fond.VENTEUX {
+  background: linear-gradient(165deg, #17608f 0%, #2a83ab 55%, #5caac6 100%);
+}
+
+/* Une couche cachée ne consomme rien */
+.couche:not(.visible) * {
+  animation-play-state: paused;
+}
+
+/* Soleil */
+.halo, .rayons, .soleil {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.soleil {
+  top: 52px;
+  right: 15%;
+  width: 118px;
+  height: 118px;
+  background: radial-gradient(circle at 38% 35%, #fff3b0, #ffd23b 55%, #ffb917);
+  box-shadow: 0 0 70px #ffd94d99;
+}
+
+.halo {
+  top: -129px;
+  right: calc(15% - 181px);
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, #fff2b566, #ffe48c22 45%, transparent 68%);
+  animation: respirer 6s ease-in-out infinite;
+}
+
+.rayons {
+  top: -49px;
+  right: calc(15% - 101px);
+  width: 320px;
+  height: 320px;
+  background: repeating-conic-gradient(#fff6c84d 0 7deg, transparent 7deg 30deg);
+  mask-image: radial-gradient(circle, transparent 74px, #000 78px, transparent 156px);
+  animation: tourner 60s linear infinite;
+}
+
+/* Nuages */
+.nuage {
+  position: absolute;
+  background: url('/nuage.svg') center / contain no-repeat;
+  animation: deriver 16s ease-in-out infinite alternate;
+}
+
+.n1 {
+  top: 34px;
+  right: 9%;
+  width: 270px;
+  height: 128px;
+}
+
+.n2 {
+  top: 118px;
+  right: 30%;
+  width: 180px;
+  height: 85px;
+  opacity: .75;
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+}
+
+.n3 {
+  top: 6px;
+  right: 40%;
+  width: 130px;
+  height: 61px;
+  opacity: .45;
+  animation-duration: 28s;
+}
+
+.sombre .nuage {
+  filter: brightness(.72) saturate(.7);
+}
+
+.rapide .nuage {
+  animation-duration: 6s;
+}
+
+/* Pluie */
+.goutte {
+  position: absolute;
+  top: -40px;
+  width: 1.5px;
+  height: 34px;
+  border-radius: 2px;
+  background: linear-gradient(transparent, #dcefffb3);
+  animation: tomber linear infinite;
+}
+
+/* Éclair : discret et rare, pour ne pas gêner les yeux */
+.eclair {
+  position: absolute;
+  top: 116px;
+  right: 17%;
+  height: 130px;
+  fill: #ffe27a;
+  filter: drop-shadow(0 0 14px #ffe27a99);
+  animation: eclairer 7s ease-out infinite;
+}
+
+/* Neige */
+.flocon {
+  position: absolute;
+  top: -14px;
+  border-radius: 50%;
+  background: #ffffffd9;
+  animation: neiger linear infinite;
+}
+
+/* Vent */
+.vent {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ffffff80;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 230 900;
+  mask-image: linear-gradient(90deg, transparent 32%, #000 55%);
+  animation: souffler 5s linear infinite;
+}
+
+.vent path:nth-child(2) {
+  animation: souffler 6.5s linear -2s infinite;
+}
+
+.vent path:nth-child(3) {
+  animation: souffler 5.6s linear -3.4s infinite;
+}
+
+/* Silhouette d'une médina au bas du ciel */
+.ville {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: max(620px, 76%);
+  mask-image: linear-gradient(90deg, transparent 4%, #000 42%);
+}
+
+.loin {
+  fill: #ffffff24;
+}
+
+.pres {
+  fill: #ffffff33;
+}
+
+.porte {
+  fill: #0a3a8059;
+}
+
+@keyframes respirer {
+  50% { transform: scale(1.08); }
+}
+
+@keyframes tourner {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes deriver {
+  from { transform: translateX(-34px); }
+  to { transform: translateX(38px); }
+}
+
+@keyframes tomber {
+  to { transform: translate(-60px, 620px); }
+}
+
+@keyframes neiger {
+  50% { transform: translate(26px, 290px); }
+  to { transform: translate(-8px, 600px); }
+}
+
+@keyframes souffler {
+  from { stroke-dashoffset: 230; }
+  to { stroke-dashoffset: -900; }
+}
+
+@keyframes eclairer {
+  0%, 62%, 100% { opacity: 0; }
+  66% { opacity: 1; }
+  78% { opacity: .85; }
+  90% { opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  .soleil { right: 24px; width: 84px; height: 84px; top: 84px; }
+  .halo { right: -174px; top: -114px; }
+  .rayons { right: -94px; top: -34px; }
+  .rayons { mask-image: radial-gradient(circle, transparent 54px, #000 58px, transparent 120px); }
+  .n1 { right: -30px; top: 86px; width: 190px; }
+  .n2 { right: 30%; top: 60px; width: 110px; }
+  .eclair { right: 40px; top: 170px; height: 90px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+  .eclair { opacity: 1; }
+  .goutte { top: 30%; }
+  .flocon { top: 40%; }
+}

@@ -1,48 +1,159 @@
-<section class="content">
-  <small>Mode démonstration</small>
-  <h1>Prévisions</h1>
-  <article class="panel">
-    <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+<section class="page">
+  <div class="entete">
+    <h1>Prévisions</h1>
+    <div class="session">
+      <span>Administrateur : <strong>{{ utilisateur }}</strong></span>
+      <button type="button" class="secondaire" (click)="deconnecter()">Se déconnecter</button>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
-                <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
-                </td>
+  </div>
+
+  <div class="onglets" [style.--actif]="onglets.indexOf(onglet())">
+    <button type="button" [class.actif]="onglet() === 'gestion'" (click)="changerOnglet('gestion')">Gérer</button>
+    <button type="button" [class.actif]="onglet() === 'semaine'" (click)="changerOnglet('semaine')">Semaine</button>
+    <button type="button" [class.actif]="onglet() === 'comparaisons'" (click)="changerOnglet('comparaisons')">Prévu et mesuré</button>
+  </div>
+
+  @if (erreur() && !formulaireOuvert() && !aComparer()) {
+    <p class="message erreur" role="alert">{{ erreur() }}</p>
+  }
+
+  @switch (onglet()) {
+    @case ('gestion') {
+      <article class="panel">
+        <div class="entete">
+          <div>
+            <h2>La semaine à préparer</h2>
+            <p class="aide">
+              @if (manquantes() === 0) {
+                Toutes les villes ont leurs 7 jours de prévisions.
+              } @else {
+                {{ manquantes() }} {{ manquantes() > 1 ? 'jours sans prévision' : 'jour sans prévision' }}. Cliquez sur une case vide pour la remplir.
               }
-            </tr>
-          }
-        }
-      </tbody>
-    </table>
-  </article>
+            </p>
+          </div>
+          <button type="button" class="principal" (click)="ouvrirAjout()">Ajouter une prévision</button>
+        </div>
+        <div class="defile">
+          <div class="planning">
+            <span></span>
+            @for (date of semaine; track date) {
+              <span class="colonne">{{ dateLongue(date).slice(0, 3) }} {{ date.slice(8) }}</span>
+            }
+            @for (ligne of planning(); track ligne.ville.id) {
+              <strong class="nom-ville">{{ ligne.ville.nom }}</strong>
+              @for (jour of ligne.jours; track jour.date) {
+                @if (jour.prevision; as p) {
+                  <button type="button" class="case prete" (click)="ouvrirModification(p)"
+                          [attr.aria-label]="'Modifier ' + ligne.ville.nom + ', ' + dateLongue(jour.date)">
+                    <img [src]="condition(p.condition).image" alt="">
+                    <span>{{ nombre(p.temperatureMax) }}° <small>{{ nombre(p.temperatureMin) }}°</small></span>
+                  </button>
+                } @else {
+                  <button type="button" class="case" (click)="ouvrirAjout(ligne.ville.id, jour.date)"
+                          [attr.aria-label]="'Ajouter ' + ligne.ville.nom + ', ' + dateLongue(jour.date)">+</button>
+                }
+              }
+            }
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Toutes les prévisions</h2>
+        <app-tableau-previsions [previsions]="previsions()" [villes]="villes()"
+                                [dejaComparees]="dejaComparees()" [admin]="true"
+                                (modifier)="ouvrirModification($event)"
+                                (supprimer)="supprimer($event)"
+                                (comparer)="ouvrirComparaison($event)" />
+      </article>
+    }
+    @case ('semaine') {
+      <app-semaine-previsions />
+    }
+    @case ('comparaisons') {
+      <article class="panel">
+        <h2>Prévu et mesuré</h2>
+        <app-comparaisons-previsions [comparaisons]="comparaisons()" [villes]="villes()"
+                                     [admin]="true" (supprimer)="supprimerComparaison($event)" />
+      </article>
+    }
+  }
 </section>
+
+<!-- Panneau coulissant : ajouter ou modifier -->
+@if (formulaireOuvert()) {
+  <div class="voile" (click)="fermer()"></div>
+  <div class="tiroir" role="dialog" aria-modal="true" aria-labelledby="titre-formulaire">
+    <h2 id="titre-formulaire">{{ formulaire.id === undefined ? 'Ajouter une prévision' : 'Modifier la prévision' }}</h2>
+    <form (ngSubmit)="enregistrer()">
+      <div class="conditions">
+        @for (c of conditions; track c.code) {
+          <button type="button" [class.choisie]="formulaire.condition === c.code"
+                  [attr.aria-pressed]="formulaire.condition === c.code"
+                  (click)="formulaire.condition = c.code">
+            <img [src]="c.image" alt="">{{ c.texte }}
+          </button>
+        }
+      </div>
+      <label class="large">Ville
+        <select name="villeId" [(ngModel)]="formulaire.villeId">
+          <option value="" disabled>Choisir une ville</option>
+          @for (ville of villes(); track ville.id) {
+            <option [value]="ville.id">{{ ville.nom }}</option>
+          }
+        </select>
+      </label>
+      <label class="large">Date
+        <input type="date" name="datePrevision" [(ngModel)]="formulaire.datePrevision">
+      </label>
+      <label>Minimum (°C)
+        <input type="number" step="0.1" name="temperatureMin" [(ngModel)]="formulaire.temperatureMin">
+      </label>
+      <label>Maximum (°C)
+        <input type="number" step="0.1" name="temperatureMax" [(ngModel)]="formulaire.temperatureMax">
+      </label>
+      <label class="large">
+        <span class="valeur">Risque de pluie <strong>{{ formulaire.probabilitePluie }} %</strong></span>
+        <input type="range" min="0" max="100" step="1" name="probabilitePluie" [(ngModel)]="formulaire.probabilitePluie">
+      </label>
+      <label class="large">Vent (km/h)
+        <input type="number" name="vitesseVent" [(ngModel)]="formulaire.vitesseVent">
+      </label>
+      <div class="validation large">
+        @if (erreur()) {
+          <p class="message erreur" role="alert">{{ erreur() }}</p>
+        }
+        <button type="submit" class="principal" [disabled]="envoi()">{{ formulaire.id === undefined ? 'Ajouter' : 'Enregistrer' }}</button>
+        <button type="button" class="secondaire" (click)="fermer()">Annuler</button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- Panneau coulissant : comparer avec une station -->
+@if (aComparer(); as p) {
+  <div class="voile" (click)="fermer()"></div>
+  <div class="tiroir" role="dialog" aria-modal="true" aria-labelledby="titre-comparaison">
+    <h2 id="titre-comparaison">Comparer avec une mesure réelle</h2>
+    <p class="aide">
+      Prévision du {{ dateCourte(p.datePrevision) }} pour {{ nomVille(villes(), p.villeId) }} :
+      {{ nombre(p.temperatureMin) }} à {{ nombre(p.temperatureMax) }} °C. La station doit avoir un relevé ce jour-là.
+    </p>
+    <form (ngSubmit)="comparer()">
+      <label class="large">Numéro de la station
+        <input type="number" name="stationId" [(ngModel)]="stationId">
+      </label>
+      <div class="validation large">
+        @if (erreur()) {
+          <p class="message erreur" role="alert">{{ erreur() }}</p>
+        }
+        <button type="submit" class="principal" [disabled]="envoi()">Comparer</button>
+        <button type="button" class="secondaire" (click)="fermer()">Annuler</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (succes()) {
+  <p class="bulle" role="status">{{ succes() }}</p>
+}

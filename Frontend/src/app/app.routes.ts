@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { roleGuard } from './core/auth/keycloak';
 import { PublicLayout as VisiteurLayout } from './visiteur/layout/public-layout';
 import { Home as VisiteurHome0 } from './visiteur/accueil/home';
 import { About as VisiteurAbout1 } from './visiteur/about/about';
@@ -39,7 +40,7 @@ export const routes: Routes = [
       { path: 'stations', component: UserStationsPage3 },
       { path: 'releves', component: UserRelevesPage4 },
       { path: 'statistiques', component: UserStatistiquesPage5 },
-      { path: 'previsions', component: UserPrevisionsPage6 },
+      { path: 'previsions', component: UserPrevisionsPage6, canActivate: [roleGuard('user', 'admin')] },
       { path: 'alertes', component: UserAlertesPage7 },
       { path: 'profil', component: Profil },
       { path: 'notifications', component: Notifications }
@@ -56,7 +57,7 @@ export const routes: Routes = [
       { path: 'capteurs', component: AdminCapteursPage4, data: { admin: true } },
       { path: 'releves', component: AdminRelevesPage5, data: { admin: true } },
       { path: 'statistiques', component: AdminStatistiquesPage6 },
-      { path: 'previsions', component: AdminPrevisionsPage7, data: { admin: true } },
+      { path: 'previsions', component: AdminPrevisionsPage7, data: { admin: true }, canActivate: [roleGuard('admin')] },
       { path: 'alertes', component: AdminAlertesPage8, data: { admin: true } },
       { path: 'utilisateurs', component: AdminUtilisateursPage9, data: { admin: true } }
     ]

@@ -1,0 +1,85 @@
+@if (erreur()) {
+  <p class="message erreur" role="alert">{{ erreur() }}</p>
+}
+@if (villes().length === 0 && !erreur()) {
+  @if (chargement()) {
+    <div class="attente" role="status" aria-label="Chargement des villes"></div>
+  } @else {
+    <p class="panel vide">Aucune ville n'est encore enregistrée.</p>
+  }
+}
+@if (villes().length > 0) {
+  <section class="scene">
+    <div class="decor">
+      <app-ciel [condition]="selection()[0]?.condition ?? ''" />
+    </div>
+
+    <div class="haut">
+      <label class="choix-ville">
+        <img src="/pin.svg" alt="">
+        <select aria-label="Ville" (change)="choisirVille($any($event.target).value)">
+          @for (ville of villes(); track ville.id) {
+            <option [value]="ville.id">{{ ville.nom }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="jour-choisi" aria-live="polite">
+        <p class="date">{{ dateLongue(dateChoisie()) }}</p>
+        @for (p of selection(); track p.id) {
+          <div class="mesures">
+            <p class="temperature">{{ nombre(p.temperatureMax) }}<span>°C</span></p>
+            <p class="texte">{{ condition(p.condition).texte }}, {{ nombre(p.temperatureMin) }} °C au plus bas</p>
+            <ul>
+              <li><strong>{{ nombre(p.probabilitePluie) }} %</strong> de risque de pluie</li>
+              <li><strong>{{ nombre(p.vitesseVent) }} km/h</strong> de vent</li>
+            </ul>
+          </div>
+        } @empty {
+          <p class="texte sans">
+            {{ chargement() ? 'Chargement des prévisions…' : 'Pas encore de prévision pour ' + nomVille() + ' ce jour-là.' }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="semaine">
+      <div class="glisse">
+        <div class="grille">
+          <span class="curseur" [style.--jour]="indexChoisi()"></span>
+
+          <div class="courbe" aria-hidden="true">
+            <svg viewBox="0 0 700 100" preserveAspectRatio="none">
+              <path class="surface" [attr.d]="surface()"/>
+              <path class="ligne" [attr.d]="ligneMax()"/>
+              <path class="ligne basse" [attr.d]="ligneMin()"/>
+            </svg>
+          </div>
+
+          @for (jour of jours(); track jour.date) {
+            <button type="button" class="jour"
+                    [class.choisi]="jour.date === dateChoisie()"
+                    [attr.aria-pressed]="jour.date === dateChoisie()"
+                    (click)="dateChoisie.set(jour.date)">
+              <span class="nom">{{ jour.nom }}</span>
+              <span class="numero">{{ jour.numero }}</span>
+              @if (jour.prevision; as p) {
+                <img [src]="condition(p.condition).image" [alt]="condition(p.condition).texte">
+                <span class="points">
+                  <span class="point" [style.top.%]="y(p.temperatureMax)"><b>{{ nombre(p.temperatureMax) }}°</b></span>
+                  <span class="point bas" [style.top.%]="y(p.temperatureMin)"><b>{{ nombre(p.temperatureMin) }}°</b></span>
+                </span>
+                <span class="pluie">
+                  <span class="jauge"><i [style.width.%]="p.probabilitePluie"></i></span>
+                  Pluie {{ nombre(p.probabilitePluie) }} %
+                </span>
+              } @else {
+                <span class="absente">Pas de prévision</span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+}

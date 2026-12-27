@@ -1,0 +1,81 @@
+<div class="filtres">
+  <label>Ville
+    <select (change)="villeChoisie.set($any($event.target).value)">
+      <option value="">Toutes les villes</option>
+      @for (ville of villes(); track ville.id) {
+        <option [value]="ville.id">{{ ville.nom }}</option>
+      }
+    </select>
+  </label>
+  <label>Période
+    <select (change)="periode.set($any($event.target).value)">
+      <option value="toutes">Toutes les dates</option>
+      <option value="avenir">Aujourd'hui et après</option>
+      <option value="passees">Jours passés</option>
+    </select>
+  </label>
+  <span class="total">{{ lignes().length }} {{ lignes().length > 1 ? 'prévisions' : 'prévision' }}</span>
+</div>
+
+<div class="defile">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Ville</th>
+        <th>Condition</th>
+        <th class="nombre">Min</th>
+        <th class="nombre">Max</th>
+        <th class="nombre">Pluie</th>
+        <th class="nombre">Vent</th>
+        @if (admin()) {
+          <th>Actions</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of lignes(); track p.id) {
+        <tr>
+          <td>{{ dateCourte(p.datePrevision) }}</td>
+          <td>{{ nomVille(villes(), p.villeId) }}</td>
+          <td>
+            <span class="condition">
+              <img [src]="condition(p.condition).image" alt="">{{ condition(p.condition).texte }}
+            </span>
+          </td>
+          <td class="nombre">{{ nombre(p.temperatureMin) }} °C</td>
+          <td class="nombre">{{ nombre(p.temperatureMax) }} °C</td>
+          <td class="nombre">{{ nombre(p.probabilitePluie) }} %</td>
+          <td class="nombre">{{ nombre(p.vitesseVent) }} km/h</td>
+          @if (admin()) {
+            <td>
+              @if (aConfirmer() === p.id) {
+                <span class="boutons">
+                  Supprimer cette prévision ?
+                  <button type="button" class="danger" (click)="confirmer(p)">Supprimer</button>
+                  <button type="button" (click)="aConfirmer.set(undefined)">Annuler</button>
+                </span>
+              } @else {
+                <span class="boutons">
+                  <button type="button" (click)="modifier.emit(p)">Modifier</button>
+                  @if (peutComparer(p)) {
+                    <button type="button" (click)="comparer.emit(p)">Comparer</button>
+                  }
+                  @if (estComparee(p)) {
+                    <span class="comparee">Déjà comparée</span>
+                  } @else {
+                    <button type="button" class="danger" (click)="aConfirmer.set(p.id)">Supprimer</button>
+                  }
+                </span>
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td class="vide" [attr.colspan]="admin() ? 8 : 7">Aucune prévision pour ces filtres.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

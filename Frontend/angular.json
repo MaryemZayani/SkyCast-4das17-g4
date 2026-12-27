@@ -26,7 +26,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "skycast:build"
+            "buildTarget": "skycast:build",
+            "proxyConfig": "proxy.conf.json"
           }
         }
       }

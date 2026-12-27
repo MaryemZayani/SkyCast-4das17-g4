@@ -1,0 +1,91 @@
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 10px;
+}
+
+.legende span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trait {
+  display: inline-block;
+  width: 26px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #7fbcff, #3f8df0);
+}
+
+.point {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: #10163d;
+}
+
+.echelle {
+  min-width: 220px;
+  width: 30%;
+}
+
+.echelle span:last-child {
+  float: right;
+}
+
+.axe {
+  position: relative;
+  display: block;
+  height: 14px;
+}
+
+.axe::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
+  background: #d3e0f3;
+}
+
+.axe .trait {
+  position: absolute;
+  top: 2px;
+  width: auto;
+}
+
+.axe .point {
+  position: absolute;
+  top: 0;
+  margin-left: -7px;
+  animation: glisser .8s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes glisser {
+  from { left: 0; opacity: 0; }
+}
+
+.resultat {
+  padding: 6px 12px;
+  border-radius: 12px;
+  color: #0c6239;
+  background: #dff6ea;
+}
+
+.resultat.dehors {
+  color: #8a4b00;
+  background: #ffecd0;
+}
+
+td button {
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+td .danger {
+  color: #9d1535;
+  background: #ffe3e9;
+}
