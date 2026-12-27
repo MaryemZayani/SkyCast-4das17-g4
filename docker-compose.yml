@@ -43,6 +43,7 @@ services:
       - KC_HOSTNAME_STRICT=false
     volumes:
       - keycloak_data:/opt/keycloak/data
+      - ./Keycloak/themes/skycast:/opt/keycloak/themes/skycast:ro
 
   ville:
     build: ./Backend/ville-service

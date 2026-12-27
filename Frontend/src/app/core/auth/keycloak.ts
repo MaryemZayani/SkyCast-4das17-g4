@@ -21,7 +21,22 @@ export function demarrerKeycloak() {
 }
 
 export function deconnecter() {
-  keycloak.logout({ redirectUri: window.location.origin + '/previsions' });
+  keycloak.logout({ redirectUri: window.location.origin + '/' });
+}
+
+const clientsAdmin = ['apiGateway', 'prevision-service', 'station-service', 'releve-service', 'rapport-service'];
+
+export function espaceGuard(espace: 'user' | 'admin'): CanActivateFn {
+  return (_, state) => {
+    if (!keycloak.authenticated) {
+      return keycloak.login({ redirectUri: window.location.origin + state.url }).then(() => false);
+    }
+    if (espace === 'user') return true;
+
+    const acces = [keycloak.realmAccess, ...clientsAdmin.map(id => keycloak.resourceAccess?.[id])];
+    const admin = acces.some(source => source?.roles?.some(role => role.toLowerCase() === 'admin'));
+    return admin || inject(Router).parseUrl('/acces-refuse');
+  };
 }
 
 // Protège une page : connexion obligatoire + un des rôles demandés

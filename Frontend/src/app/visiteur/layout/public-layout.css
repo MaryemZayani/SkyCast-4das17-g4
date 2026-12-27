@@ -45,3 +45,6 @@
   }
 
 }
+
+.navbar, .navbar nav { flex-wrap: wrap; }
+.actions strong { overflow-wrap: anywhere; min-width: 0; }

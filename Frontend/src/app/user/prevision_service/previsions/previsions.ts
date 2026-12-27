@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { deconnecter, keycloak } from '../../../core/auth/keycloak';
+import { keycloak } from '../../../core/auth/keycloak';
 import { Comparaison, Prevision, PrevisionService } from '../../../core/prevision/prevision.service';
 import { VilleService } from '../../../core/ville/ville.service';
 import { ComparaisonsPrevisions } from '../../../shared/prevision/comparaisons/comparaisons';
@@ -19,7 +19,6 @@ export class PrevisionsPage implements OnInit {
   private villeService = inject(VilleService);
 
   utilisateur: string = keycloak.tokenParsed?.['preferred_username'] ?? '';
-  deconnecter = deconnecter;
 
   onglets = ['semaine', 'liste', 'comparaisons'];
   onglet = signal('semaine');

@@ -1,0 +1,77 @@
+@font-face {
+  font-family: Poppins;
+  src: url('../fonts/poppins-regular.woff') format('woff');
+  font-display: swap;
+}
+@font-face {
+  font-family: Poppins;
+  src: url('../fonts/poppins-bold.woff') format('woff');
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+.login-pf body {
+  background: url('../img/medina.svg') bottom right / max(680px, 100%) auto no-repeat fixed,
+              linear-gradient(155deg, #0a63c9, #45aaf0) fixed;
+  height: auto;
+  min-height: 100vh;
+}
+.pf-v5-c-login {
+  background: transparent;
+  font-family: Poppins, sans-serif;
+  color: #10163d;
+  padding: 24px 16px;
+}
+#kc-header { display: none; }
+.pf-v5-c-login__container {
+  width: min(100%, 30rem);
+  margin: auto;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main";
+}
+.pf-v5-c-login__main {
+  min-width: 0;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 18px 55px #062e7352;
+  overflow-wrap: anywhere;
+}
+.pf-v5-c-login__main::before {
+  content: "";
+  display: block;
+  height: 76px;
+  margin-top: 28px;
+  background: url('../img/logo.svg') center / contain no-repeat;
+}
+.pf-v5-c-login__main-header {
+  border: 0;
+  padding-top: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#kc-page-title {
+  color: #10163d;
+  font: 700 clamp(1.25rem, 5vw, 1.6rem)/1.35 Poppins, sans-serif;
+  text-align: center;
+}
+.pf-v5-c-login__main-footer-band { border-radius: 0 0 24px 24px; }
+.pf-v5-c-form-control, .pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after { border-radius: 10px; }
+.pf-v5-c-login .pf-v5-c-button.pf-m-primary {
+  background: #0a5fe0;
+  color: white;
+  font: 600 1rem/1.5 Poppins, sans-serif;
+  padding: 12px;
+  border-radius: 24px;
+}
+.pf-v5-c-login .pf-v5-c-button.pf-m-primary:hover { background: #084cb5; }
+.pf-v5-c-login :focus-visible, .pf-v5-c-form-control:focus-within {
+  outline: 3px solid #073e93;
+  outline-offset: 3px;
+}
+.pf-v5-c-login .pf-m-error, #input-error { color: #a11522; }
+@media (prefers-reduced-motion: no-preference) {
+  .pf-v5-c-login__main { animation: arrivee 280ms ease-out; }
+  @keyframes arrivee { from { transform: translateY(6px); opacity: .88; } }
+}

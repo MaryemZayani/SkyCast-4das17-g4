@@ -26,7 +26,8 @@
           </i>
         </a>
         <a class="profile" routerLink="/user/profil">
-          <img src="/user.svg" alt="">Utilisateur</a>
+          <img src="/user.svg" alt=""><span>{{ keycloak.tokenParsed?.['preferred_username'] }}</span></a>
+        <button type="button" class="button" (click)="deconnecter()">Se déconnecter</button>
           <a routerLink="/" class="back">Accueil ↗</a>
         </div>
       </div>

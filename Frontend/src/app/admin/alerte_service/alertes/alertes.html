@@ -3,7 +3,6 @@
     <div><small>VIGILANCE MÉTÉO</small><h1>Alertes</h1></div>
     <div class="row">
       <button class="light" (click)="charger()" title="Actualiser">↻</button>
-      <button class="light" (click)="api.logout()">Se déconnecter</button>
       <button class="primary" (click)="nouveau()">+ Ajouter une {{ onglet === 'alertes' ? 'alerte' : 'règle' }}</button>
     </div>
   </header>

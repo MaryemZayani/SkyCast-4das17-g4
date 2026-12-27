@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { deconnecter, keycloak } from '../../../core/auth/keycloak';
+import { keycloak } from '../../../core/auth/keycloak';
 import { Releve, ReleveService, ResumeJournalier, Station } from '../../../core/releve/releve.service';
 import { BilanReleves } from '../../../shared/releve/bilan/bilan';
 import { dateDuJour } from '../../../shared/prevision/outils';
@@ -22,7 +22,6 @@ export class StatistiquesPage implements OnInit {
   private releveService = inject(ReleveService);
 
   utilisateur: string = keycloak.tokenParsed?.['preferred_username'] ?? '';
-  deconnecter = deconnecter;
 
   releves = signal<Releve[]>([]);
   resumes = signal<ResumeJournalier[]>([]);

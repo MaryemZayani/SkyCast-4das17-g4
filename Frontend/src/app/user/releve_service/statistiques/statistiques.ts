@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { deconnecter, keycloak } from '../../../core/auth/keycloak';
+import { keycloak } from '../../../core/auth/keycloak';
 import { Releve, ReleveService, ResumeJournalier, Station } from '../../../core/releve/releve.service';
 import { BilanReleves } from '../../../shared/releve/bilan/bilan';
 import { messageErreur } from '../../../shared/releve/outils';
@@ -15,7 +15,6 @@ export class StatistiquesPage implements OnInit {
   private releveService = inject(ReleveService);
 
   utilisateur: string = keycloak.tokenParsed?.['preferred_username'] ?? '';
-  deconnecter = deconnecter;
 
   releves = signal<Releve[]>([]);
   resumes = signal<ResumeJournalier[]>([]);

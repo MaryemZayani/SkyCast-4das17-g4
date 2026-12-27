@@ -11,7 +11,6 @@ import { nomUtilisateur, numeroUtilisateur } from '../../../core/alerte/utilisat
   <section class="page">
     <header>
       <div><small>CONNECTÉ : {{ nom }}</small><h1>Mes abonnements</h1></div>
-      <button class="light" (click)="api.logout()">Se déconnecter</button>
     </header>
     <div class="panel filters">
       <label>Ville<select [(ngModel)]="villeId"><option value="">Sélectionner une ville</option>@for (v of villes(); track v.id) { <option [value]="v.id">{{ v.nom }}</option> }</select></label>

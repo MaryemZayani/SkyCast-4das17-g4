@@ -1,3 +1,4 @@
+import { deconnecter, keycloak } from '../../core/auth/keycloak';
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -8,8 +9,10 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   styleUrl: './admin-layout.css'
 })
 export class AdminLayout {
+  readonly keycloak = keycloak;
+  readonly deconnecter = deconnecter;
   icons = [
-    'home', 'city', 'station', 'chart', 'cloud', 'bell', 'pie', 'user', 'bell'
+    'home', 'city', 'station', 'chart', 'cloud', 'bell', 'pie', 'rapport', 'user', 'bell'
   ];
   query = '';
   links = [
@@ -20,6 +23,7 @@ export class AdminLayout {
     ['Prévisions', '/user/previsions'],
     ['Alertes', '/user/alertes'],
     ['Statistiques', '/user/statistiques'],
+    ['Rapports', '/user/rapports'],
     ['Profil', '/user/profil'],
     ['Notifications', '/user/notifications']
   ];

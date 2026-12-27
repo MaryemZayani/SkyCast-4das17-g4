@@ -1,0 +1,252 @@
+<section class="page">
+  <div class="entete">
+    <h1>Rapports et statistiques</h1>
+    <div class="session">
+      <span>{{ admin() ? 'Administrateur' : 'Connecté' }} : <strong>{{ utilisateur }}</strong></span>
+    </div>
+  </div>
+
+  <div class="onglets deux" [style.--actif]="onglet() === 'statistiques' ? 0 : 1">
+    <button type="button" [class.actif]="onglet() === 'statistiques'" (click)="onglet.set('statistiques')">Statistiques</button>
+    <button type="button" [class.actif]="onglet() === 'rapports'" (click)="onglet.set('rapports')">Rapports</button>
+  </div>
+
+  <div class="filtres">
+    <label>Ville
+      <select name="ville" [(ngModel)]="filtres.villeId" (ngModelChange)="choisirVille()">
+        <option value="">Toutes les villes</option>
+        @for (ville of villes(); track ville.id) {
+          <option [value]="ville.id">{{ ville.nom }}</option>
+        }
+      </select>
+    </label>
+    @if (stations().length > 0) {
+      <label>Station
+        <select name="station" [(ngModel)]="filtres.stationId" (ngModelChange)="charger()">
+          <option [ngValue]="null">Toutes les stations</option>
+          @for (station of stationsDeLaVille(); track station.id) {
+            <option [ngValue]="station.id">{{ station.nom }}</option>
+          }
+        </select>
+      </label>
+    }
+    <label>Du
+      <input type="date" name="debut" [(ngModel)]="filtres.debut" (ngModelChange)="charger()">
+    </label>
+    <label>Au
+      <input type="date" name="fin" [(ngModel)]="filtres.fin" (ngModelChange)="charger()">
+    </label>
+    <div class="raccourcis">
+      @for (p of periodes; track p.jours) {
+        <button type="button" [class.actif]="estPeriode(p.jours)" (click)="choisirPeriode(p.jours)">{{ p.texte }}</button>
+      }
+    </div>
+  </div>
+
+  @if (erreur()) {
+    <p class="message erreur" role="alert">{{ erreur() }}</p>
+  }
+
+  @if (onglet() === 'statistiques') {
+    @if (donnees(); as d) {
+      @for (texte of d.avertissements; track texte) {
+        <p class="message partiel">{{ texte }}</p>
+      }
+      <div class="contenu" [class.attente]="chargement()" [attr.aria-busy]="chargement()">
+        <dl class="chiffres">
+          <div>
+            <dt>Température moyenne</dt>
+            <dd>{{ valeur(d.temperatures.global.moyenne, ' °C') }}</dd>
+            <small>De {{ valeur(d.temperatures.global.minimum) }} à {{ valeur(d.temperatures.global.maximum) }} °C</small>
+          </div>
+          <div>
+            <dt>Écart moyen des prévisions</dt>
+            <dd>{{ valeur(d.precision.global.ecartMoyen, ' °C') }}</dd>
+            <small>{{ d.precision.global.nombreComparaisons }} {{ d.precision.global.nombreComparaisons > 1 ? 'jours comparés' : 'jour comparé' }}</small>
+          </div>
+          <div>
+            <dt>Alertes</dt>
+            <dd>{{ d.alertes.global.total }}</dd>
+            <small>{{ d.alertes.global.actives }} encore {{ d.alertes.global.actives > 1 ? 'actives' : 'active' }}, {{ d.alertes.global.rouges }} de niveau rouge</small>
+          </div>
+          <div>
+            <dt>Relevés reçus</dt>
+            <dd>{{ d.stations.global.nombreReleves }}</dd>
+            <small>{{ d.stations.global.total }} {{ d.stations.global.total > 1 ? 'stations' : 'station' }}, {{ d.stations.global.silencieuses }} sans nouvelles</small>
+          </div>
+        </dl>
+
+        <article class="panel">
+          <h2>Températures mesurées</h2>
+          @if (d.temperatures.parJour.length > 0) {
+            <app-courbe-temperatures [jours]="d.temperatures.parJour" />
+          } @else {
+            <p class="vide">Aucun relevé pour ces filtres.</p>
+          }
+        </article>
+
+        <div class="deux-colonnes">
+          <article class="panel">
+            <h2>Précision des prévisions</h2>
+            @if (precision().length > 0) {
+              <p class="aide">
+                {{ valeur(d.precision.global.tauxDansIntervalle, ' %') }} des mesures sont dans l'intervalle prévu.
+              </p>
+              <p class="legende">
+                <span><i class="prevu"></i>Intervalle prévu</span>
+                <span><i class="mesure"></i>Mesuré (moyenne du jour)</span>
+              </p>
+              <div class="comparaisons">
+                @for (p of precision(); track cle(p)) {
+                  <span class="nom">{{ p.ville }}<small>{{ dateCourte(p.jour).slice(0, 5) }}</small></span>
+                  <span class="piste" [title]="'Prévu de ' + valeur(p.prevuMin) + ' à ' + valeur(p.prevuMax) + ' °C, mesuré ' + valeur(p.mesure) + ' °C'">
+                    <i class="prevu" [style.left.%]="position(p.prevuMin)" [style.right.%]="100 - position(p.prevuMax)"></i>
+                    <i class="mesure" [style.left.%]="position(p.mesure)"></i>
+                  </span>
+                  <span class="ecart">{{ valeur(p.ecart, ' °C') }}</span>
+                }
+              </div>
+            } @else {
+              <p class="vide">Aucune prévision n'a de relevé le même jour dans la même ville.</p>
+            }
+          </article>
+
+          <article class="panel">
+            <h2>Alertes par type</h2>
+            @if (d.alertes.parType.length > 0) {
+              <p class="legende">
+                @for (n of niveaux; track n.code) {
+                  <span><i [class]="'niveau ' + n.code"></i>{{ n.texte }}</span>
+                }
+              </p>
+              <div class="barres">
+                @for (t of d.alertes.parType; track t.type) {
+                  <span class="nom">{{ types[t.type] }}</span>
+                  <span class="barre">
+                    <span class="pile" [style.width.%]="t.total / maximumAlertes() * 100">
+                      @for (n of niveaux; track n.code) {
+                        @if (t.parNiveau[n.code] > 0) {
+                          <i [class]="'niveau ' + n.code" [style.flex-grow]="t.parNiveau[n.code]"
+                             [title]="n.texte + ' : ' + t.parNiveau[n.code]"></i>
+                        }
+                      }
+                    </span>
+                  </span>
+                  <strong>{{ t.total }}</strong>
+                }
+              </div>
+            } @else {
+              <p class="vide">Aucune alerte pour ces filtres.</p>
+            }
+          </article>
+        </div>
+
+        <article class="panel">
+          <h2>Activité des stations</h2>
+          @if (d.stations.detail.length > 0) {
+            <div class="defile">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Station</th>
+                    <th>Ville</th>
+                    <th>État</th>
+                    <th class="nombre">Relevés</th>
+                    <th>Jours avec un relevé</th>
+                    <th>Dernier relevé</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (s of d.stations.detail; track s.stationId) {
+                    <tr>
+                      <td>{{ s.station }}</td>
+                      <td>{{ s.ville }}</td>
+                      <td>
+                        {{ etats[s.etat] }}
+                        @if (s.silencieuse) {
+                          <span class="silence">Aucun relevé</span>
+                        }
+                      </td>
+                      <td class="nombre">{{ s.nombreReleves }}</td>
+                      <td>
+                        <span class="activite">
+                          <span class="jauge"><i [style.width.%]="s.tauxActivite"></i></span>{{ valeur(s.tauxActivite, ' %') }}
+                        </span>
+                      </td>
+                      <td>{{ s.dernierReleve ? dateCourte(s.dernierReleve.slice(0, 10)) : '–' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="vide">Aucune station pour ces filtres.</p>
+          }
+        </article>
+      </div>
+    } @else if (chargement()) {
+      <div class="squelette" role="status" aria-label="Calcul des statistiques"></div>
+    }
+  } @else {
+    <article class="panel">
+      <h2>Créer un rapport</h2>
+      <p class="aide">Il garde les statistiques d'aujourd'hui pour : {{ resumeFiltres() }}.</p>
+      <form class="creation" (ngSubmit)="creer()">
+        <input name="titre" maxlength="150" placeholder="Titre du rapport" aria-label="Titre du rapport" [(ngModel)]="titre">
+        <button type="submit" class="principal" [disabled]="envoi()">Créer le rapport</button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <h2>{{ admin() ? 'Tous les rapports' : 'Mes rapports' }}</h2>
+      @if (rapports().length > 0) {
+        <div class="defile">
+          <table>
+            <thead>
+              <tr>
+                <th>Titre</th>
+                <th>Contenu</th>
+                <th>Période</th>
+                @if (admin()) {
+                  <th>Créé par</th>
+                }
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rapports(); track r.id) {
+                <tr>
+                  <td><strong>{{ r.titre }}</strong></td>
+                  <td>{{ r.stationId === null ? r.ville : r.ville + ', ' + r.station }}</td>
+                  <td>{{ dateCourte(r.debut) }} au {{ dateCourte(r.fin) }}</td>
+                  @if (admin()) {
+                    <td>{{ r.creePar }}</td>
+                  }
+                  <td>
+                    <span class="boutons">
+                      @if (aConfirmer() === r.id) {
+                        Supprimer ce rapport ?
+                        <button type="button" class="danger" (click)="supprimer(r)">Supprimer</button>
+                        <button type="button" (click)="aConfirmer.set(undefined)">Annuler</button>
+                      } @else {
+                        <button type="button" [disabled]="envoi()" (click)="telecharger(r, 'pdf')">PDF</button>
+                        <button type="button" [disabled]="envoi()" (click)="telecharger(r, 'excel')">Excel</button>
+                        <button type="button" class="danger" (click)="aConfirmer.set(r.id)">Supprimer</button>
+                      }
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="vide">Aucun rapport. Choisissez une ville et une période, puis créez le premier.</p>
+      }
+    </article>
+  }
+</section>
+
+@if (succes()) {
+  <p class="bulle" role="status">{{ succes() }}</p>
+}

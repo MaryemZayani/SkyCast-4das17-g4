@@ -136,3 +136,8 @@ main {
   }
 
 }
+
+.topbar, .top-actions { flex-wrap: wrap; }
+.top-actions, .profile { min-width: 0; max-width: 100%; }
+.profile span { overflow-wrap: anywhere; }
+.top-actions button { font-size: 13px; padding: 10px 14px; }

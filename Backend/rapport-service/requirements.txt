@@ -6,6 +6,7 @@ waitress>=3,<4
 python-dotenv>=1,<2
 # Base de données
 psycopg[binary]>=3.2,<4
+mysqlclient>=2.2,<3; sys_platform == "win32"
 # Communication avec les autres services
 requests>=2.32,<3
 PyJWT[crypto]>=2.10,<3

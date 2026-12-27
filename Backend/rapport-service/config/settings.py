@@ -49,7 +49,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 if os.getenv("DB_NAME"):
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.postgresql",
+                        "ENGINE": "django.db.backends." + os.getenv("DB_ENGINE", "postgresql"),
             "NAME": os.environ["DB_NAME"],
             "USER": os.getenv("DB_USER", "postgres"),
             "PASSWORD": os.getenv("DB_PASSWORD", ""),

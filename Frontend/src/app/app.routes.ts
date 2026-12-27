@@ -1,7 +1,11 @@
 import { alerteGuard } from './core/alerte/alerte.guard';
 import { Routes } from '@angular/router';
-import { roleGuard } from './core/auth/keycloak';
+import { AccesRefuse } from './core/auth/acces-refuse';
+import { espaceGuard, roleGuard } from './core/auth/keycloak';
 import { releveGuard } from './core/releve/releve.guard';
+import { rapportGuard } from './core/rapport/rapport.guard';
+import { RapportsPage as UserRapportsPage } from './user/rapport_service/rapports/rapports';
+import { RapportsPage as AdminRapportsPage } from './admin/rapport_service/rapports/rapports';
 import { PublicLayout as VisiteurLayout } from './visiteur/layout/public-layout';
 import { Home as VisiteurHome0 } from './visiteur/accueil/home';
 import { About as VisiteurAbout1 } from './visiteur/about/about';
@@ -34,6 +38,7 @@ import { UtilisateursPage as AdminUtilisateursPage9 } from './admin/auth_service
 export const routes: Routes = [
   {
     path: 'user',
+    canActivate: [espaceGuard('user')],
     component: UserLayout,
     children: [
       { path: 'dashboard', component: UserDashboard0 },
@@ -42,6 +47,7 @@ export const routes: Routes = [
       { path: 'stations', component: UserStationsPage3 },
       { path: 'releves', component: UserRelevesPage4, canActivate: [releveGuard('user', 'admin')] },
       { path: 'statistiques', component: UserStatistiquesPage5, canActivate: [releveGuard('user', 'admin')] },
+      { path: 'rapports', component: UserRapportsPage, canActivate: [rapportGuard('user', 'admin')] },
       { path: 'previsions', component: UserPrevisionsPage6, canActivate: [roleGuard('user', 'admin')] },
       { path: 'alertes', component: UserAlertesPage7, canActivate: [alerteGuard('USER', 'ADMIN')] },
       { path: 'profil', component: Profil },
@@ -50,6 +56,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
+    canActivate: [espaceGuard('admin')],
     component: AdminLayout,
     children: [
       { path: 'dashboard', component: AdminDashboard0 },
@@ -59,6 +66,7 @@ export const routes: Routes = [
       { path: 'capteurs', component: AdminCapteursPage4, data: { admin: true } },
       { path: 'releves', component: AdminRelevesPage5, data: { admin: true }, canActivate: [releveGuard('admin')] },
       { path: 'statistiques', component: AdminStatistiquesPage6, canActivate: [releveGuard('admin')] },
+      { path: 'rapports', component: AdminRapportsPage, canActivate: [rapportGuard('admin')] },
       { path: 'previsions', component: AdminPrevisionsPage7, data: { admin: true }, canActivate: [roleGuard('admin')] },
       { path: 'alertes', component: AdminAlertesPage8, data: { admin: true }, canActivate: [alerteGuard('ADMIN')] },
       { path: 'utilisateurs', component: AdminUtilisateursPage9, data: { admin: true } }
@@ -69,6 +77,7 @@ export const routes: Routes = [
     component: VisiteurLayout,
     children: [
       { path: '', component: VisiteurHome0 },
+      { path: 'acces-refuse', component: AccesRefuse },
       { path: 'a-propos', component: VisiteurAbout1 },
       { path: 'villes', component: VisiteurVillesPage2 },
       { path: 'stations', component: VisiteurStationsPage3 },

@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { keycloak } from '../auth/keycloak';
 
 export interface Alerte { id?: string; type: string; niveau: string; statut: string; message: string; villeId: string; stationId?: number; dateDebut?: string; dateFin?: string; }
 export interface Regle { id?: string; type: string; parametre: string; operateur: string; seuil: number; niveauAlerte: string; actif: boolean; }
@@ -26,6 +25,4 @@ export class AlerteService {
   call<T>(method: string, url: string, body?: unknown) {
     return this.http.request<T>(method, '/api/' + url, { body });
   }
-
-  logout() { keycloak.logout({ redirectUri: window.location.origin + '/alertes' }); }
 }

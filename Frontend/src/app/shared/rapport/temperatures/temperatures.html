@@ -1,0 +1,44 @@
+<p class="legende">
+  <span><i class="bande"></i>Du minimum au maximum</span>
+  <span><i class="trait"></i>Moyenne</span>
+</p>
+<div class="graphique">
+  <div class="axe-y" aria-hidden="true">
+    @for (g of graduations(); track g) {
+      <span [style.top.%]="y(g)">{{ g }}°</span>
+    }
+  </div>
+  <div class="zone" tabindex="0" role="img"
+       aria-label="Courbe des températures. Utilisez les flèches gauche et droite pour lire chaque jour."
+       (mousemove)="survoler($event)" (mouseleave)="choisi.set(undefined)" (blur)="choisi.set(undefined)"
+       (keydown.arrowleft)="deplacer(-1)" (keydown.arrowright)="deplacer(1)">
+    @for (g of graduations(); track g) {
+      <i class="grille" [style.top.%]="y(g)"></i>
+    }
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path class="surface" [attr.d]="bande()"/>
+      <path class="moyenne" [attr.d]="ligne()"/>
+    </svg>
+    @if (points().length === 1) {
+      <i class="colonne" [style.left.%]="50" [style.top.%]="points()[0].maximum"
+         [style.bottom.%]="100 - points()[0].minimum"></i>
+      <i class="point" [style.left.%]="50" [style.top.%]="points()[0].moyenne"></i>
+    }
+    @if (selection(); as s) {
+      <i class="repere" [style.left.%]="s.x"></i>
+      <i class="point" [style.left.%]="s.x" [style.top.%]="s.moyenne"></i>
+      <div class="bulle" [class.gauche]="s.x > 60" [style.left.%]="s.x" aria-live="polite">
+        <strong>{{ dateLongue(s.jour.jour) }}</strong>
+        <span>Moyenne <b>{{ nombre(s.jour.moyenne) }} °C</b></span>
+        <span>De {{ nombre(s.jour.minimum) }} à {{ nombre(s.jour.maximum) }} °C</span>
+        <span>{{ s.jour.nombreMesures }} {{ s.jour.nombreMesures > 1 ? 'mesures' : 'mesure' }}</span>
+      </div>
+    }
+  </div>
+  <div class="axe-x" aria-hidden="true">
+    <span>{{ dateCourte(jours()[0].jour) }}</span>
+    @if (jours().length > 1) {
+      <span>{{ dateCourte(jours()[jours().length - 1].jour) }}</span>
+    }
+  </div>
+</div>

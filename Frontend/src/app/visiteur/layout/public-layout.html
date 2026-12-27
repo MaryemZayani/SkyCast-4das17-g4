@@ -9,8 +9,13 @@
     }
   </nav>
   <div class="actions">
-    <a class="outline" routerLink="/user/dashboard">Espace utilisateur</a>
-    <a class="button" routerLink="/admin/dashboard">Espace admin</a>
+    @if (keycloak.authenticated) {
+      <strong>{{ keycloak.tokenParsed?.['preferred_username'] }}</strong>
+      <button type="button" class="button" (click)="deconnecter()">Se déconnecter</button>
+    } @else {
+      <a class="outline" routerLink="/user/dashboard">Espace utilisateur</a>
+      <a class="button" routerLink="/admin/dashboard">Espace admin</a>
+    }
   </div>
 </header>
 <router-outlet />

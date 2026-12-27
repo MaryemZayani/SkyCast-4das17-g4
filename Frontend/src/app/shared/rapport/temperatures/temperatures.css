@@ -1,0 +1,148 @@
+:host {
+  display: block;
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 0 0 14px;
+  color: #33426b;
+}
+
+.legende span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legende .bande {
+  width: 26px;
+  height: 12px;
+  border-radius: 4px;
+  background: #cfe2fb;
+}
+
+.legende .trait {
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  background: #0a5fe0;
+}
+
+.graphique {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  row-gap: 8px;
+}
+
+.axe-y {
+  position: relative;
+}
+
+.axe-y span {
+  position: absolute;
+  right: 10px;
+  transform: translateY(-50%);
+  color: #56648a;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.zone {
+  position: relative;
+  height: 230px;
+  border-radius: 6px;
+  cursor: crosshair;
+}
+
+.zone svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.zone i {
+  position: absolute;
+}
+
+.grille {
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #dde8f7;
+}
+
+.surface {
+  fill: #cfe2fb;
+}
+
+.moyenne {
+  fill: none;
+  stroke: #0a5fe0;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.colonne {
+  width: 18px;
+  margin-left: -9px;
+  border-radius: 9px;
+  background: #cfe2fb;
+}
+
+.repere {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #7d9ccb;
+}
+
+.point {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #0a5fe0;
+}
+
+.bulle {
+  position: absolute;
+  top: 4px;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  min-width: 170px;
+  margin-left: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  color: #33426b;
+  background: white;
+  box-shadow: 0 10px 30px -10px #0b3f9680;
+  pointer-events: none;
+}
+
+.bulle.gauche {
+  margin-left: -14px;
+  transform: translateX(-100%);
+}
+
+.bulle strong {
+  color: #10163d;
+}
+
+.bulle strong::first-letter {
+  text-transform: uppercase;
+}
+
+.axe-x {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  color: #56648a;
+  font-size: 13px;
+}
