@@ -1,38 +1,46 @@
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Alerte, AlerteService, NIVEAUX, Regle, TYPES, erreur } from '../../../core/alerte/alerte.service';
+
+const alerteVide = (): Alerte => ({ type: 'CANICULE', niveau: 'ORANGE', statut: 'ACTIVE', message: '', villeId: '' });
+const regleVide = (): Regle => ({ type: 'CANICULE', parametre: 'temperature', operateur: '>', seuil: 40, niveauAlerte: 'ORANGE', actif: true });
 
 @Component({
   selector: 'app-alertes',
   imports: [FormsModule],
-  templateUrl: './alertes.html',
-  styleUrl: './alertes.css'
+  templateUrl: './alertes.html'
 })
 export class AlertesPage {
-  admin = inject(ActivatedRoute).snapshot.data['admin'] === true;
-  rows: string[] = ["Température élevée", "Vent fort"];
-  query = '';
-  draft = '';
-  draftEdit = '';
-  editing = -1;
-  add() {
-    if (this.draft.trim()) {
-      this.rows.push(this.draft.trim());
-      this.draft = '';
-    }
+  api = inject(AlerteService);
+  types = TYPES; niveaux = NIVEAUX;
+  alertes = signal<Alerte[]>([]);
+  regles = signal<Regle[]>([]);
+  message = signal('');
+  alerte = alerteVide();
+  regle = regleVide();
+
+  constructor() { this.charger(); }
+
+  charger() {
+    const error = (e: any) => this.message.set(erreur(e));
+    this.api.call<Alerte[]>('GET', 'alertes').subscribe({ next: d => this.alertes.set(d), error });
+    this.api.call<Regle[]>('GET', 'regles-alerte').subscribe({ next: d => this.regles.set(d), error });
   }
-  edit(i: number) {
-    this.editing = i;
-    this.draftEdit = this.rows[i];
+
+  private envoyer(method: string, url: string, body?: unknown, apres = () => {}) {
+    this.message.set('');
+    this.api.call(method, url, body).subscribe({
+      next: () => { apres(); this.charger(); },
+      error: e => this.message.set(erreur(e))
+    });
   }
-  save(i: number) {
-    if (this.draftEdit.trim()) {
-      this.rows[i] = this.draftEdit.trim();
-      this.editing = -1;
-    }
+
+  // Sans id : création (POST). Avec id : modification (PUT).
+  enregistrer(base: string, objet: { id?: string }, apres: () => void) {
+    this.envoyer(objet.id ? 'PUT' : 'POST', objet.id ? `${base}/${objet.id}` : base, objet, apres);
   }
-  remove(i: number) {
-    this.rows.splice(i, 1);
-    this.editing = -1;
-  }
+  enregistrerAlerte() { this.enregistrer('alertes', this.alerte, () => this.alerte = alerteVide()); }
+  enregistrerRegle() { this.enregistrer('regles-alerte', this.regle, () => this.regle = regleVide()); }
+  terminer(a: Alerte) { this.envoyer('PUT', `alertes/${a.id}`, { ...a, statut: 'TERMINEE' }); }
+  supprimer(url: string) { if (confirm('Confirmer la suppression ?')) this.envoyer('DELETE', url); }
 }

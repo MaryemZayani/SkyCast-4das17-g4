@@ -1,48 +1,50 @@
 <section class="content">
-  <small>Mode démonstration</small>
-  <h1>Alertes</h1>
+  <h1>Gestion des alertes</h1>
+  <p>{{ message() }}</p>
+
   <article class="panel">
+    <h2>Alertes</h2>
     <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+      <select [(ngModel)]="alerte.type">@for (t of types; track t) { <option>{{ t }}</option> }</select>
+      <select [(ngModel)]="alerte.niveau">@for (n of niveaux; track n) { <option>{{ n }}</option> }</select>
+      <input placeholder="Id de la ville" [(ngModel)]="alerte.villeId">
+      <input placeholder="Message" [(ngModel)]="alerte.message">
+      <button class="button" (click)="enregistrerAlerte()" [disabled]="!alerte.villeId">{{ alerte.id ? 'Enregistrer' : 'Ajouter' }}</button>
     </div>
     <table>
-      <thead>
+      <tr><th>Niveau</th><th>Type</th><th>Ville</th><th>Message</th><th>Statut</th><th>Actions</th></tr>
+      @for (a of alertes(); track a.id) {
         <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
+          <td>{{ a.niveau }}</td><td>{{ a.type }}</td><td>{{ a.villeId }}</td><td>{{ a.message }}</td><td>{{ a.statut }}</td>
+          <td>
+            <button (click)="alerte = { ...a }">Modifier</button>
+            @if (a.statut === 'ACTIVE') { <button (click)="terminer(a)">Terminer</button> }
+            <button (click)="supprimer('alertes/' + a.id)">Supprimer</button>
+          </td>
         </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
-                <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
-                </td>
-              }
-            </tr>
-          }
-        }
-      </tbody>
+      } @empty { <tr><td colspan="6">Aucune alerte.</td></tr> }
+    </table>
+  </article>
+
+  <article class="panel">
+    <h2>Règles d’alerte</h2>
+    <div class="actions">
+      <select [(ngModel)]="regle.type">@for (t of types; track t) { <option>{{ t }}</option> }</select>
+      <select [(ngModel)]="regle.parametre"><option>temperature</option><option>humidite</option><option>vent</option><option>pression</option></select>
+      <select [(ngModel)]="regle.operateur"><option>&gt;</option><option>&lt;</option><option>&gt;=</option><option>&lt;=</option></select>
+      <input type="number" [(ngModel)]="regle.seuil">
+      <select [(ngModel)]="regle.niveauAlerte">@for (n of niveaux; track n) { <option>{{ n }}</option> }</select>
+      <label><input type="checkbox" [(ngModel)]="regle.actif"> Active</label>
+      <button class="button" (click)="enregistrerRegle()">{{ regle.id ? 'Enregistrer' : 'Ajouter' }}</button>
+    </div>
+    <table>
+      <tr><th>Type</th><th>Condition</th><th>Niveau</th><th>Active</th><th>Actions</th></tr>
+      @for (r of regles(); track r.id) {
+        <tr>
+          <td>{{ r.type }}</td><td>{{ r.parametre }} {{ r.operateur }} {{ r.seuil }}</td><td>{{ r.niveauAlerte }}</td><td>{{ r.actif ? 'Oui' : 'Non' }}</td>
+          <td><button (click)="regle = { ...r }">Modifier</button> <button (click)="supprimer('regles-alerte/' + r.id)">Supprimer</button></td>
+        </tr>
+      } @empty { <tr><td colspan="5">Aucune règle.</td></tr> }
     </table>
   </article>
 </section>

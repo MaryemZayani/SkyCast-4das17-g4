@@ -1,38 +1,24 @@
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { Alerte, AlerteService, erreur } from '../../../core/alerte/alerte.service';
 
 @Component({
   selector: 'app-alertes',
-  imports: [FormsModule],
-  templateUrl: './alertes.html',
-  styleUrl: './alertes.css'
+  template: `
+  <section class="content">
+    <h1>Alertes en cours</h1>
+    <p>{{ message() }}</p>
+    <article class="panel"><table>
+      <tr><th>Niveau</th><th>Type</th><th>Ville</th><th>Message</th></tr>
+      @for (a of alertes(); track a.id) {
+        <tr><td>{{ a.niveau }}</td><td>{{ a.type }}</td><td>{{ a.villeId }}</td><td>{{ a.message }}</td></tr>
+      } @empty { <tr><td colspan="4">Aucune alerte active.</td></tr> }
+    </table></article>
+  </section>`
 })
 export class AlertesPage {
-  admin = inject(ActivatedRoute).snapshot.data['admin'] === true;
-  rows: string[] = ["Température élevée", "Vent fort"];
-  query = '';
-  draft = '';
-  draftEdit = '';
-  editing = -1;
-  add() {
-    if (this.draft.trim()) {
-      this.rows.push(this.draft.trim());
-      this.draft = '';
-    }
-  }
-  edit(i: number) {
-    this.editing = i;
-    this.draftEdit = this.rows[i];
-  }
-  save(i: number) {
-    if (this.draftEdit.trim()) {
-      this.rows[i] = this.draftEdit.trim();
-      this.editing = -1;
-    }
-  }
-  remove(i: number) {
-    this.rows.splice(i, 1);
-    this.editing = -1;
+  alertes = signal<Alerte[]>([]);
+  message = signal('');
+  constructor() {
+    inject(AlerteService).actives().subscribe({ next: d => this.alertes.set(d), error: e => this.message.set(erreur(e)) });
   }
 }
