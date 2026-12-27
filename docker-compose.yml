@@ -1,0 +1,237 @@
+# Nom fixe : garde les memes volumes (realm, villes) quel que soit le dossier
+name: skycast-4das17-g4
+
+services:
+
+  # Serveur de decouverte
+  eureka-server:
+    build: ./Backend/eureka
+    image: eureka:1.0
+    container_name: eureka
+    ports:
+      - "8761:8761"
+
+  # Base de donnees de ville-service
+  mongodb:
+    image: mongo:8
+    container_name: mongodb
+    ports:
+      - "27018:27017"      # 27018 sur le PC, car 27017 est pris par le MongoDB local
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+
+  # Messages entre les microservices (console : http://localhost:15673)
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "15673:15672"      # 15673 sur le PC, car 15672 est pris par le RabbitMQ local
+    restart: unless-stopped
+
+  # Securite (console : http://localhost:8180, admin / admin)
+  keycloak:
+    image: keycloak/keycloak:26.4.0
+    container_name: keycloak
+    command: start-dev --http-port=8180
+    ports:
+      - "8180:8180"
+    restart: unless-stopped
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+      - KC_HOSTNAME_STRICT=false
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+
+  ville:
+    build: ./Backend/ville-service
+    image: ville-service:1.0
+    container_name: ville-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - eureka-server
+      - mongodb
+      - rabbitmq
+      - keycloak
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_MONGODB_URI=mongodb://mongodb:27017/ville_db
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/SkyCast
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/SkyCast/protocol/openid-connect/certs
+
+  api-gateway:
+    build: ./Backend/gateway-service
+    image: gateway-service:1.0
+    container_name: gateway-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - eureka-server
+      - keycloak
+      - ville
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/SkyCast
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/SkyCast/protocol/openid-connect/certs
+
+  # Base de donnees de prevision-service
+  postgres-prevision:
+    image: postgres:17
+    container_name: postgres-prevision
+    ports:
+      - "5434:5432"
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=1234
+      - POSTGRES_DB=prevision_db
+    volumes:
+      - postgres_prevision_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d prevision_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Base de donnees de releve-service
+  postgres-releve:
+    image: postgres:17
+    container_name: postgres-releve
+    ports:
+      - "5435:5432"
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=1234
+      - POSTGRES_DB=releve-db
+    volumes:
+      - postgres_releve_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d releve-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Base de donnees de station-service
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    ports:
+      - "3307:3306"      # 3307 sur le PC, car 3306 est souvent pris par un MySQL local
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=1234
+      - MYSQL_DATABASE=station_db
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p1234"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  alerte:
+    build: ./Backend/alerte-service
+    image: alerte-service:1.0
+    container_name: alerte-service
+    ports:
+      - "8086:8086"
+    depends_on:
+      mongodb:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_MONGODB_URI=mongodb://mongodb:27017/alerte_db
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/SkyCast
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/SkyCast/protocol/openid-connect/certs
+
+  prevision:
+    build: ./Backend/prevision-service
+    image: prevision-service:1.0
+    container_name: prevision-service
+    ports:
+      - "8085:8085"
+    depends_on:
+      postgres-prevision:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-prevision:5432/prevision_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=1234
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/SkyCast
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/SkyCast/protocol/openid-connect/certs
+
+  releve:
+    build: ./Backend/releve-service
+    image: releve-service:1.0
+    container_name: releve-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      postgres-releve:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-releve:5432/releve-db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - DB_PASSWORD=1234
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/SkyCast
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/SkyCast/protocol/openid-connect/certs
+
+  station:
+    build: ./Backend/station-service
+    image: station-service:1.0
+    container_name: station-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/station_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=1234
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/SkyCast
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/SkyCast/protocol/openid-connect/certs
+
+# Les donnees restent apres l'arret des conteneurs
+volumes:
+  mongodb_data:
+  keycloak_data:
+  postgres_prevision_data:
+  postgres_releve_data:
+  mysql_data:
