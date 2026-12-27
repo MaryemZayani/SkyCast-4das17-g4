@@ -29,7 +29,8 @@ public class SecurityConfig {
                         .pathMatchers("/swagger-ui.html", "/swagger-ui/**", "/webjars/**",
                                 "/v3/api-docs/**", "/ville/v3/api-docs",
                                 "/alerte/v3/api-docs", "/prevision/v3/api-docs",
-                                "/releve/v3/api-docs", "/station/v3/api-docs").permitAll()
+                                "/releve/v3/api-docs", "/station/v3/api-docs",
+                                "/rapport/v3/api-docs").permitAll()
 
                         // Lecture ouverte a tous (visiteurs). A garder avant la regle admin.
                         .pathMatchers(HttpMethod.GET, "/api/villes/**", "/api/regions/**", "/api/pays/**")
