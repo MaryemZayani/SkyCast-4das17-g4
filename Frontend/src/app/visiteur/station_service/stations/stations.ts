@@ -1,38 +1,25 @@
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { HttpBackend, HttpClient } from '@angular/common/http';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, of, timeout } from 'rxjs';
+
+interface VillePublique {
+  id: string;
+  nom: string;
+  nbStationsActives?: number | null;
+}
 
 @Component({
   selector: 'app-stations',
-  imports: [FormsModule],
   templateUrl: './stations.html',
   styleUrl: './stations.css'
 })
 export class StationsPage {
-  admin = inject(ActivatedRoute).snapshot.data['admin'] === true;
-  rows: string[] = ["ST01 – Tunis", "ST02 – Sousse"];
-  query = '';
-  draft = '';
-  draftEdit = '';
-  editing = -1;
-  add() {
-    if (this.draft.trim()) {
-      this.rows.push(this.draft.trim());
-      this.draft = '';
-    }
-  }
-  edit(i: number) {
-    this.editing = i;
-    this.draftEdit = this.rows[i];
-  }
-  save(i: number) {
-    if (this.draftEdit.trim()) {
-      this.rows[i] = this.draftEdit.trim();
-      this.editing = -1;
-    }
-  }
-  remove(i: number) {
-    this.rows.splice(i, 1);
-    this.editing = -1;
-  }
+  // La consultation publique ne doit pas déclencher le renouvellement de session Keycloak.
+  private readonly publicHttp = new HttpClient(inject(HttpBackend));
+  readonly villes = toSignal(this.publicHttp.get<VillePublique[]>('/api/villes').pipe(
+    timeout(12000),
+    map(villes => villes.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))),
+    catchError(() => of(null))
+  ));
 }

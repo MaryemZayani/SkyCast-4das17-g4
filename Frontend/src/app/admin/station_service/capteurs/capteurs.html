@@ -1,48 +1,117 @@
-<section class="content">
-  <small>Mode démonstration</small>
-  <h1>Capteurs</h1>
-  <article class="panel">
-    <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+<header>
+  <div><small>RÉSEAU MÉTÉOROLOGIQUE</small><h1>Capteurs</h1></div>
+  @if (autorise) {
+    <div class="outils">
+      <button (click)="actualiser()" [disabled]="chargement()" aria-label="Actualiser" title="Actualiser">↻</button>
+      @if (admin) { <button class="primaire" (click)="editer()" [disabled]="chargement() || !stations.length || !!erreur()">＋ Ajouter un capteur</button> }
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
-                <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
-                </td>
+  }
+</header>
+@if (erreur()) {
+  <p role="alert">{{ erreur() }} @if (connexion) { <button (click)="connecter()">Se connecter</button> }
+    @else { <a routerLink="/stations">Retour aux stations</a> }</p>
+} @else if (!autorise) {
+  <p role="status">Connexion à SkyCast…</p>
+} @else {
+  @if (succes()) { <p class="ok" role="status">{{ succes() }}</p> }
+  @if (avertissement()) { <p class="avis">{{ avertissement() }}</p> }
+  @if (chargement()) { <p role="status">Chargement des capteurs…</p> }
+  @else {
+    <section class="stats" aria-label="Vue d’ensemble">
+      <div><span>Capteurs</span><strong>{{ lignes().length }}</strong></div>
+      <div><span>Actifs</span><strong>{{ actifs }}</strong></div>
+      <div><span>Stations équipées</span><strong>{{ equipees }}</strong></div>
+      <div><span>Inactifs</span><strong>{{ lignes().length - actifs }}</strong></div>
+    </section>
+    <section class="liste">
+      <div class="filtres">
+        <input type="search" aria-label="Rechercher" placeholder="Type, station ou identifiant" [(ngModel)]="recherche" (ngModelChange)="page=1">
+        <select aria-label="Station" [(ngModel)]="station" (ngModelChange)="page=1">
+          <option value="">Toutes les stations</option>
+          @for (st of stations; track st.id) { <option [value]="st.id">{{ st.nom }} · #{{ st.id }}</option> }
+        </select>
+        <select aria-label="Type" [(ngModel)]="filtre" (ngModelChange)="page=1">
+          <option value="">Tous les types</option>
+          @for (code of codes; track code) { <option [value]="code">{{ types[code][0] }}</option> }
+        </select>
+        <select aria-label="État" [(ngModel)]="etat" (ngModelChange)="page=1">
+          <option value="">Tous les états</option><option value="true">Actif</option><option value="false">Inactif</option>
+        </select>
+        <button class="lien" (click)="effacer()">Réinitialiser</button>
+      </div>
+      @let rows = resultats;
+      @if (rows.length) {
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Capteur</th><th>Station</th><th>Unité</th><th>État</th><th>Actions</th></tr></thead>
+            <tbody>
+              @for (r of rows.slice((page-1)*taille,page*taille); track r.id) {
+                <tr>
+                  <td><button class="nom" (click)="ouvrir('detail',r)"><img [src]="'/'+types[r.type][2]+'.svg'" alt="">{{ types[r.type][0] }}</button><small>#{{ r.id }}</small></td>
+                  <td>{{ noms.get(r.stationId) || 'Station' }} · #{{ r.stationId }}</td>
+                  <td>{{ r.unite }}</td>
+                  <td><span class="badge" [class.vert]="r.actif">{{ r.actif ? 'Actif' : 'Inactif' }}</span></td>
+                  <td><div class="outils">
+                    @if (admin) {
+                      <button (click)="editer(r)" [disabled]="!stations.length">Modifier</button>
+                      <button class="danger" (click)="ouvrir('suppression',r)">Supprimer</button>
+                    } @else { <button (click)="ouvrir('detail',r)">Détails →</button> }
+                  </div></td>
+                </tr>
               }
-            </tr>
-          }
-        }
-      </tbody>
-    </table>
-  </article>
-</section>
+            </tbody>
+          </table>
+        </div>
+        <footer>
+          <span>{{ (page-1)*taille+1 }}–{{ page*taille > rows.length ? rows.length : page*taille }} sur {{ rows.length }}</span>
+          <div class="outils"><button [disabled]="page===1" (click)="page=page-1">Précédent</button>
+          <button [disabled]="page*taille>=rows.length" (click)="page=page+1">Suivant</button></div>
+        </footer>
+      } @else {
+        <div class="vide">
+          <img src="/chart.svg" alt="">
+          <h2>{{ lignes().length ? 'Aucun résultat' : 'Aucun capteur enregistré' }}</h2>
+          @if (lignes().length) { <button (click)="effacer()">Effacer les filtres</button> }
+          @else if (!stations.length) { <a routerLink="/admin/stations">Gérer les stations →</a> }
+        </div>
+      }
+    </section>
+  }
+}
+<dialog #dialogue aria-labelledby="titre" (cancel)="sauvegarde() && $event.preventDefault()">
+  @if (action === 'edition' && admin) {
+    <form #form="ngForm" (ngSubmit)="form.valid && enregistrer()">
+      <h2 id="titre">{{ selection ? 'Modifier le capteur' : 'Nouveau capteur' }}</h2>
+      <div class="grille">
+        <label class="large">Station {{ selection ? "(fixée à la création)" : "" }}<select name="station" required [disabled]="!!selection" [(ngModel)]="saisie.stationId">
+          <option [ngValue]="0" disabled>Choisir une station</option>
+          @for (st of stations; track st.id) { <option [ngValue]="st.id">{{ st.nom }} · #{{ st.id }}</option> }
+        </select></label>
+        <label>Type<select name="type" required [(ngModel)]="saisie.type" (ngModelChange)="saisie.unite=types[saisie.type][1]">
+          @for (code of codes; track code) { <option [value]="code">{{ types[code][0] }}</option> }
+        </select></label>
+        <label>Unité<input name="unite" required maxlength="255" [(ngModel)]="saisie.unite"></label>
+        <label class="actif"><input type="checkbox" name="actif" [(ngModel)]="saisie.actif"> Capteur actif</label>
+      </div>
+      @if (form.invalid && form.touched) { <p class="avis">Vérifiez les champs obligatoires et les valeurs indiquées.</p> }
+      <footer><button type="button" (click)="dialogue.close()" [disabled]="sauvegarde()">Annuler</button>
+      <button class="primaire" [disabled]="sauvegarde() || form.invalid || !saisie.unite.trim() || !saisie.stationId">{{ sauvegarde() ? 'Enregistrement…' : 'Enregistrer' }}</button></footer>
+    </form>
+  } @else if (selection; as r) {
+    <h2 id="titre">{{ types[r.type][0] }} · #{{ r.id }}</h2>
+    @if (action === 'suppression' && admin) {
+      <p>Supprimer définitivement ce capteur ?</p>
+      <footer><button (click)="dialogue.close()" [disabled]="sauvegarde()">Annuler</button>
+      <button class="rouge" (click)="supprimer()" [disabled]="sauvegarde()">Confirmer la suppression</button></footer>
+    } @else {
+      <dl>
+        <dt>Station</dt><dd>{{ noms.get(r.stationId) }} #{{ r.stationId }}</dd>
+        <dt>Unité</dt><dd>{{ r.unite }}</dd><dt>État</dt><dd>{{ r.actif ? 'Actif' : 'Inactif' }}</dd>
+      </dl>
+      <footer>
+        <button (click)="dialogue.close()">Fermer</button>
+      </footer>
+    }
+  }
+  @if (erreurForm()) { <p role="alert">{{ erreurForm() }}</p> }
+</dialog>

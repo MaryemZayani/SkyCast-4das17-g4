@@ -1,48 +1,119 @@
-<section class="content">
-  <small>Mode démonstration</small>
-  <h1>Stations</h1>
-  <article class="panel">
-    <div class="actions">
-      <input placeholder="Rechercher..." [(ngModel)]="query">
-      @if (admin) {
-        <input placeholder="Nouvel élément" [(ngModel)]="draft">
-        <button class="button" (click)="add()">Ajouter</button>
-      }
+<header>
+  <div><small>RÉSEAU MÉTÉOROLOGIQUE</small><h1>Stations {{ admin ? '' : 'météo' }}</h1></div>
+  @if (autorise) {
+    <div class="outils">
+      <button (click)="actualiser()" [disabled]="chargement()" aria-label="Actualiser" title="Actualiser">↻</button>
+      @if (admin) { <button class="primaire" (click)="editer()" [disabled]="chargement() || !villes.length || !!erreur()">＋ Ajouter une station</button> }
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Nom / description</th>
-          @if (admin) {
-            <th>Actions</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows; track $index; let i = $index) {
-          @if (row.toLowerCase().includes(query.toLowerCase())) {
-            <tr>
-              <td>
-                @if (editing === i) {
-                  <input [(ngModel)]="draftEdit">
-                } @else {
-                  {{ row }}
-                }
-              </td>
-              @if (admin) {
-                <td>
-                  @if (editing === i) {
-                    <button (click)="save(i)">Enregistrer</button>
-                  } @else {
-                    <button (click)="edit(i)">Modifier</button>
-                  }
-                  <button (click)="remove(i)">Supprimer</button>
-                </td>
+  }
+</header>
+@if (erreur()) {
+  <p role="alert">{{ erreur() }} @if (connexion) { <button (click)="connecter()">Se connecter</button> }
+    @else { <a routerLink="/stations">Retour aux stations</a> }</p>
+} @else if (!autorise) {
+  <p role="status">Connexion à SkyCast…</p>
+} @else {
+  @if (succes()) { <p class="ok" role="status">{{ succes() }}</p> }
+  @if (avertissement()) { <p class="avis">{{ avertissement() }} <button (click)="actualiser()" [disabled]="chargement()">Actualiser</button></p> }
+  @if (chargement()) { <p role="status">Chargement des stations…</p> }
+  @else {
+    <section class="stats" aria-label="Vue d’ensemble">
+      <div><span>Stations</span><strong>{{ lignes().length }}</strong></div>
+      <div><span>Actives</span><strong>{{ nombre('ACTIVE') }}</strong></div>
+      <div><span>En maintenance</span><strong>{{ nombre('MAINTENANCE') }}</strong></div>
+      <div><span>Inactives</span><strong>{{ nombre('INACTIVE') }}</strong></div>
+    </section>
+    <section class="liste">
+      <div class="filtres">
+        <input type="search" aria-label="Rechercher" placeholder="Nom, ville ou identifiant" [(ngModel)]="recherche" (ngModelChange)="page=1">
+        <select aria-label="Ville" [(ngModel)]="ville" (ngModelChange)="page=1">
+          <option value="">Toutes les villes</option>
+          @for (v of villes; track v.id) { <option [value]="v.id">{{ v.nom }} · {{ v.codePostal }}</option> }
+        </select>
+        <select aria-label="État" [(ngModel)]="filtre" (ngModelChange)="page=1">
+          <option value="">Tous les états</option>
+          @for (code of codes; track code) { <option [value]="code">{{ etats[code] }}</option> }
+        </select>
+        <button class="lien" (click)="effacer()">Réinitialiser</button>
+      </div>
+      @let rows = resultats;
+      @if (rows.length) {
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Station</th><th>Ville</th><th>Latitude, longitude</th><th>État</th><th>Actions</th></tr></thead>
+            <tbody>
+              @for (r of rows.slice((page-1)*taille,page*taille); track r.id) {
+                <tr>
+                  <td><button class="nom" (click)="ouvrir('detail',r)"><img src="/station.svg" alt="">{{ r.nom }}</button><small>#{{ r.id }}</small></td>
+                  <td>{{ noms.get(r.villeId) || r.villeId }}</td>
+                  <td>{{ r.latitude }}°, {{ r.longitude }}°</td>
+                  <td><span class="badge" [class.vert]="r.etat==='ACTIVE'" [class.orange]="r.etat==='MAINTENANCE'">{{ etats[r.etat] }}</span></td>
+                  <td><div class="outils">
+                    @if (admin) {
+                      <button (click)="editer(r)" [disabled]="!villes.length">Modifier</button>
+                      <button class="danger" (click)="ouvrir('suppression',r)">Supprimer</button>
+                    } @else { <button (click)="ouvrir('detail',r)">Détails →</button> }
+                  </div></td>
+                </tr>
               }
-            </tr>
-          }
-        }
-      </tbody>
-    </table>
-  </article>
-</section>
+            </tbody>
+          </table>
+        </div>
+        <footer>
+          <span>{{ (page-1)*taille+1 }}–{{ page*taille > rows.length ? rows.length : page*taille }} sur {{ rows.length }}</span>
+          <div class="outils"><button [disabled]="page===1" (click)="page=page-1">Précédent</button>
+          <button [disabled]="page*taille>=rows.length" (click)="page=page+1">Suivant</button></div>
+        </footer>
+      } @else {
+        <div class="vide">
+          <img src="/station.svg" alt="">
+          <h2>{{ lignes().length ? 'Aucun résultat' : 'Aucune station enregistrée' }}</h2>
+          @if (lignes().length) { <button (click)="effacer()">Effacer les filtres</button> }
+          
+        </div>
+      }
+    </section>
+  }
+}
+<dialog #dialogue aria-labelledby="titre" (cancel)="sauvegarde() && $event.preventDefault()">
+  @if (action === 'edition' && admin) {
+    <form #form="ngForm" (ngSubmit)="form.valid && enregistrer()">
+      <h2 id="titre">{{ selection ? 'Modifier la station' : 'Nouvelle station' }}</h2>
+      <div class="grille">
+        <label class="large">Nom de la station<input name="nom" required maxlength="255" [(ngModel)]="saisie.nom"></label>
+        <label class="large">Ville<select required name="ville" [(ngModel)]="saisie.villeId">
+          <option value="">Sélectionner une ville</option>
+          @if (saisie.villeId && !noms.has(saisie.villeId)) { <option [value]="saisie.villeId" disabled>Ville introuvable · {{ saisie.villeId }}</option> }
+          @for (v of villes; track v.id) { <option [value]="v.id">{{ v.nom }} · {{ v.codePostal }}</option> }
+        </select></label>
+        <label>Latitude (−90 à 90°)<input name="latitude" type="number" step="any" min="-90" max="90" required [(ngModel)]="saisie.latitude"></label>
+        <label>Longitude (−180 à 180°)<input name="longitude" type="number" step="any" min="-180" max="180" required [(ngModel)]="saisie.longitude"></label>
+        <label>Altitude (m, facultatif)<input name="altitude" type="number" step="any" [(ngModel)]="saisie.altitude"></label>
+        <label>État<select name="etat" required [(ngModel)]="saisie.etat">
+          @for (code of codes; track code) { <option [value]="code">{{ etats[code] }}</option> }
+        </select></label>
+      </div>
+      @if (form.invalid && form.touched) { <p class="avis">Vérifiez les champs obligatoires et les valeurs indiquées.</p> }
+      <footer><button type="button" (click)="dialogue.close()" [disabled]="sauvegarde()">Annuler</button>
+      <button class="primaire" [disabled]="sauvegarde() || form.invalid || !saisie.nom.trim() || !noms.has(saisie.villeId)">{{ sauvegarde() ? 'Enregistrement…' : 'Enregistrer' }}</button></footer>
+    </form>
+  } @else if (selection; as r) {
+    <h2 id="titre">{{ r.nom }} · #{{ r.id }}</h2>
+    @if (action === 'suppression' && admin) {
+      <p>Supprimer définitivement cette station ?</p>
+      <footer><button (click)="dialogue.close()" [disabled]="sauvegarde()">Annuler</button>
+      <button class="rouge" (click)="supprimer()" [disabled]="sauvegarde()">Confirmer la suppression</button></footer>
+    } @else {
+      <dl>
+        <dt>Ville</dt><dd>{{ noms.get(r.villeId) || r.villeId }}</dd>
+        <dt>État</dt><dd>{{ etats[r.etat] }}</dd>
+        <dt>Latitude</dt><dd>{{ r.latitude }}°</dd><dt>Longitude</dt><dd>{{ r.longitude }}°</dd>
+        <dt>Altitude</dt><dd>{{ r.altitude == null ? 'Non renseignée' : r.altitude + ' m' }}</dd>
+      </dl>
+      <footer>@if (admin) { <a routerLink="/admin/capteurs" [queryParams]="{stationId:r.id}">Voir les capteurs →</a> }
+        <button (click)="dialogue.close()">Fermer</button>
+      </footer>
+    }
+  }
+  @if (erreurForm()) { <p role="alert">{{ erreurForm() }}</p> }
+</dialog>

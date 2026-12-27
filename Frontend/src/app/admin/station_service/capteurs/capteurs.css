@@ -1,3 +1,3 @@
-:host {
-  display: block;
-}
+:host { --icone:url('/chart.svg'); --accent:#735ce6 }
+.actif { display:flex; align-items:center; gap:9px; grid-column:1/-1 }
+.actif input { width:19px; height:19px; accent-color:#085ee2 }
