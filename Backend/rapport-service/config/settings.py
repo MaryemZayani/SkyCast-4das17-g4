@@ -8,7 +8,7 @@ load_dotenv(BASE_DIR / ".env")
 
 # ----- Application -----
 NOM_SERVICE = "rapport-service"
-PORT = int(os.getenv("PORT", "8087"))
+PORT = int(os.getenv("PORT", "8099"))
 
 DEBUG = os.getenv("DEBUG", "true").lower() == "true"
 SECRET_KEY = os.getenv("SECRET_KEY", "cle-de-developpement-a-changer")

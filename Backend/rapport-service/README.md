@@ -1,11 +1,11 @@
 # rapport-service
 
-Service commun **Rapports et statistiques** de SkyCast (Django, port **8087**).
+Service commun **Rapports et statistiques** de SkyCast (Django, port **8099**).
 
 Il lit les cinq services métier par leurs API REST, avec le token de l'utilisateur, puis calcule les statistiques et crée des rapports PDF et Excel. Il n'accède jamais à leurs bases.
 
 ```
-Angular -> Gateway 8080 -> rapport-service 8087 -> Villes, Stations, Relevés, Prévisions, Alertes
+Angular -> Gateway 8080 -> rapport-service 8099 -> Villes, Stations, Relevés, Prévisions, Alertes
                                  |-> sa base : les rapports enregistrés
                                  |-> RabbitMQ : annonce chaque nouveau rapport
 ```
@@ -17,11 +17,11 @@ python -m venv .venv
 .venv\Scripts\activate.bat
 python -m pip install -r requirements.txt
 python manage.py migrate
-python manage.py runserver 8087
+python manage.py runserver 8099
 ```
 
-- État : http://localhost:8087/actuator/health
-- Swagger : http://localhost:8087/swagger-ui.html
+- État : http://localhost:8099/actuator/health
+- Swagger : http://localhost:8099/swagger-ui.html
 - Tests des calculs : `python manage.py test`
 
 Sans réglage, la base est un fichier SQLite. Pour PostgreSQL, copier `.env.example` sous le nom `.env` et remplir la partie PostgreSQL.

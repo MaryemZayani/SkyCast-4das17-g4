@@ -4,7 +4,6 @@ import logging
 
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.response import Response
-from rest_framework.views import exception_handler
 
 journal = logging.getLogger("rapports")
 
@@ -31,6 +30,10 @@ def _premier_message(detail):
 
 
 def gerer_erreur(erreur, contexte):
+    # Import ici, et pas en haut du fichier : rest_framework.views charge notre
+    # authentification, qui charge ce fichier. En haut, les deux s'attendraient.
+    from rest_framework.views import exception_handler
+
     reponse = exception_handler(erreur, contexte)
     if reponse is None:
         journal.exception("Erreur non prévue", exc_info=erreur)
