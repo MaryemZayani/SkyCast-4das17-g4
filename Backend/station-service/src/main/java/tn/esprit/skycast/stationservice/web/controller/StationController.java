@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
+import tn.esprit.skycast.stationservice.domain.Station;
 import tn.esprit.skycast.stationservice.service.IStationService;
 import tn.esprit.skycast.stationservice.web.dto.StationDTO;
 import tn.esprit.skycast.stationservice.web.mapper.IStationMapper;
@@ -39,14 +40,21 @@ public class StationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
-    @Operation(summary = "Afficher toutes les stations")
+    @Operation(summary = "Afficher les stations avec filtre par ville")
     @ApiResponse(responseCode = "200", description = "Liste des stations")
     @PreAuthorize("hasAnyRole('admin', 'user')")
     @GetMapping
-    public List<StationDTO> getAllStations() {
+    public List<StationDTO> getAllStations(
+            @RequestParam(name = "villeId", required = false) String villeId) {
 
-        return stationService.getAllStations()
-                .stream()
+        List<Station> stations;
+        if (villeId != null) {
+            stations = stationService.getStationsByVilleId(villeId);
+        } else {
+            stations = stationService.getAllStations();
+        }
+
+        return stations.stream()
                 .map(stationMapper::toDTO)
                 .toList();
     }

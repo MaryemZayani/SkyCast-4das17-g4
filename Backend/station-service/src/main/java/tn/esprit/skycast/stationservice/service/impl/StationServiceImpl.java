@@ -2,6 +2,7 @@ package tn.esprit.skycast.stationservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.skycast.stationservice.domain.EtatStation;
 import tn.esprit.skycast.stationservice.domain.Station;
 import tn.esprit.skycast.stationservice.repository.StationRepository;
 import tn.esprit.skycast.stationservice.service.IStationService;
@@ -10,6 +11,7 @@ import tn.esprit.skycast.stationservice.producer.StationProducer;
 import tn.esprit.skycast.stationservice.feignClient.VilleClient;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -30,12 +32,8 @@ public class StationServiceImpl implements IStationService {
         Station savedStation = stationRepository.save(station);
 
         // Communication asynchrone via RabbitMQ
-        String message = "Nouvelle station créée : "
-                + savedStation.getNom()
-                + " | Ville ID : "
-                + savedStation.getVilleId();
-
-        stationProducer.envoyerNotificationVille(message);
+        System.out.println("Nouvelle station créée : " + savedStation.getNom());
+        notifierVille(savedStation.getVilleId());
 
         return savedStation;
     }
@@ -43,6 +41,11 @@ public class StationServiceImpl implements IStationService {
     @Override
     public List<Station> getAllStations() {
         return stationRepository.findAll();
+    }
+
+    @Override
+    public List<Station> getStationsByVilleId(String villeId) {
+        return stationRepository.findByVilleId(villeId);
     }
 
     @Override
@@ -57,6 +60,7 @@ public class StationServiceImpl implements IStationService {
     public Station updateStation(Long id, Station station) {
 
         Station existingStation = getStationById(id);
+        String ancienneVilleId = existingStation.getVilleId();
 
         // Communication synchrone via OpenFeign
         villeClient.findById(station.getVilleId());
@@ -71,12 +75,12 @@ public class StationServiceImpl implements IStationService {
         Station updatedStation = stationRepository.save(existingStation);
 
         // Communication asynchrone via RabbitMQ
-        String message = "Station modifiée : "
-                + updatedStation.getNom()
-                + " | Ville ID : "
-                + updatedStation.getVilleId();
+        System.out.println("Station modifiée : " + updatedStation.getNom());
 
-        stationProducer.envoyerNotificationVille(message);
+        if (!Objects.equals(ancienneVilleId, updatedStation.getVilleId())) {
+            notifierVille(ancienneVilleId);
+        }
+        notifierVille(updatedStation.getVilleId());
 
         return updatedStation;
     }
@@ -88,11 +92,21 @@ public class StationServiceImpl implements IStationService {
 
         stationRepository.delete(station);
 
-        String message = "Station supprimée : "
-                + station.getNom()
-                + " | Ville ID : "
-                + station.getVilleId();
+        System.out.println("Station supprimée : " + station.getNom());
+        notifierVille(station.getVilleId());
+    }
 
+    private void notifierVille(String villeId) {
+        long nombreStationsActives =
+                stationRepository.countByVilleIdAndEtat(villeId, EtatStation.ACTIVE);
+
+        String message = villeId + ";" + nombreStationsActives;
         stationProducer.envoyerNotificationVille(message);
+
+        System.out.println("==============================");
+        System.out.println("NOTIFICATION VILLE SERVICE");
+        System.out.println("Ville ID : " + villeId);
+        System.out.println("Nombre de stations actives : " + nombreStationsActives);
+        System.out.println("==============================");
     }
 }

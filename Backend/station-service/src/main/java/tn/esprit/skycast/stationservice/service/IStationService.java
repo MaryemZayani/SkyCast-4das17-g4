@@ -9,6 +9,8 @@ public interface IStationService {
 
     List<Station> getAllStations();
 
+    List<Station> getStationsByVilleId(String villeId);
+
     Station getStationById(Long id);
 
     Station updateStation(Long id, Station station);
