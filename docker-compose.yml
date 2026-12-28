@@ -11,7 +11,7 @@ services:
     ports:
       - "8761:8761"
 
-  # Base de donnees de ville-service
+  # Base de donnees d'alerte-service
   mongodb:
     image: mongo:8
     container_name: mongodb
@@ -20,6 +20,16 @@ services:
     restart: unless-stopped
     volumes:
       - mongodb_data:/data/db
+
+  # Base de donnees de ville-service
+  mongodb-ville:
+    image: mongo:8
+    container_name: mongodb-ville
+    ports:
+      - "27019:27017"      # 27019 sur le PC, car 27018 est pris par le MongoDB d'alerte-service
+    restart: unless-stopped
+    volumes:
+      - mongodb_ville_data:/data/db
 
   # Messages entre les microservices (console : http://localhost:15673)
   rabbitmq:
@@ -31,7 +41,7 @@ services:
 
   # Securite (console : http://localhost:8180, admin / admin)
   keycloak:
-    image: keycloak/keycloak:26.4.0
+    image: keycloak/keycloak:26.8.2
     container_name: keycloak
     command: start-dev --http-port=8180
     ports:
@@ -53,12 +63,12 @@ services:
       - "8082:8082"
     depends_on:
       - eureka-server
-      - mongodb
+      - mongodb-ville
       - rabbitmq
       - keycloak
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
-      - SPRING_MONGODB_URI=mongodb://mongodb:27017/ville_db
+      - SPRING_MONGODB_URI=mongodb://mongodb-ville:27017/ville_db
       - SPRING_RABBITMQ_HOST=rabbitmq
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/SkyCast
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/SkyCast/protocol/openid-connect/certs
@@ -229,10 +239,71 @@ services:
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/SkyCast
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/SkyCast/protocol/openid-connect/certs
 
+  # Base de donnees de rapport-service
+  mariadb:
+    image: mariadb:11.4
+    container_name: mariadb
+    command: --character-set-server=utf8mb4
+    ports:
+      - "3308:3306"      # 3308 sur le PC, car 3307 est pris par le MySQL de station-service
+    restart: unless-stopped
+    environment:
+      - MARIADB_ROOT_PASSWORD=1234
+      - MARIADB_DATABASE=rapport_db
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Rapports et statistiques (Django)
+  rapport:
+    build:
+      context: ./Backend/rapport-service
+      # Meme contenu que le Dockerfile du service, avec le pilote MariaDB (mysqlclient) en plus
+      dockerfile_inline: |
+        FROM python:3.13
+        WORKDIR /app
+        ENV PYTHONUNBUFFERED=1
+        COPY requirements.txt .
+        RUN pip install --no-cache-dir -r requirements.txt "mysqlclient>=2.2,<3"
+        COPY . .
+        EXPOSE 8099
+        CMD ["sh", "-c", "python manage.py migrate --noinput && waitress-serve --port=8099 config.wsgi:application"]
+    image: rapport-service:1.0
+    container_name: rapport-service
+    ports:
+      - "8099:8099"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    environment:
+      - DB_ENGINE=mysql
+      - DB_NAME=rapport_db
+      - DB_USER=root
+      - DB_PASSWORD=1234
+      - DB_HOST=mariadb
+      - DB_PORT=3306
+      - EUREKA_URL=http://eureka-server:8761/eureka
+      - EUREKA_HOTE=rapport-service
+      - RABBITMQ_HOST=rabbitmq
+      - KEYCLOAK_ISSUER=http://localhost:8180/realms/SkyCast
+      - KEYCLOAK_JWKS=http://keycloak:8180/realms/SkyCast/protocol/openid-connect/certs
+
 # Les donnees restent apres l'arret des conteneurs
 volumes:
   mongodb_data:
+  mongodb_ville_data:
   keycloak_data:
   postgres_prevision_data:
   postgres_releve_data:
   mysql_data:
+  mariadb_data:
