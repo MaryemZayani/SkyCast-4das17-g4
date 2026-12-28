@@ -1,0 +1,42 @@
+name: CI/CD Rapport
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Backend/rapport-service/**"
+      - ".github/workflows/rapport-ci.yml"
+  pull_request:
+    paths:
+      - "Backend/rapport-service/**"
+      - ".github/workflows/rapport-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  rapport:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Construire l'image Docker
+        run: docker build -t ghcr.io/maryemzayani/rapport-service:latest Backend/rapport-service
+
+      - name: Vérifier Django
+        run: docker run --rm ghcr.io/maryemzayani/rapport-service:latest python manage.py check
+
+      - name: Exécuter les tests
+        run: docker run --rm ghcr.io/maryemzayani/rapport-service:latest python manage.py test
+
+      - name: Publier l'image Docker
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push ghcr.io/maryemzayani/rapport-service:latest
