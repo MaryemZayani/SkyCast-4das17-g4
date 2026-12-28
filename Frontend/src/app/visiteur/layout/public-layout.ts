@@ -1,7 +1,7 @@
-import { deconnecter, keycloak } from '../../core/auth/keycloak';
+import { deconnecter, erreurInscription, inscrire, keycloak } from '../../core/auth/keycloak';
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+
 
 @Component({
   selector: 'app-visiteur-layout',
@@ -11,6 +11,8 @@ import { FormsModule } from '@angular/forms';
 })
 export class PublicLayout {
   readonly keycloak = keycloak;
+  readonly inscrire = inscrire;
+  readonly erreurInscription = erreurInscription;
   readonly deconnecter = deconnecter;
   links = [['Accueil','/'], ['Villes','/villes'], ['Stations','/stations'], ['Prévisions','/previsions'], ['Alertes','/alertes'], ['À propos','/a-propos']];
 }

@@ -69,6 +69,7 @@ export const routes: Routes = [
       { path: 'rapports', component: AdminRapportsPage, canActivate: [rapportGuard('admin')] },
       { path: 'previsions', component: AdminPrevisionsPage7, data: { admin: true }, canActivate: [roleGuard('admin')] },
       { path: 'alertes', component: AdminAlertesPage8, data: { admin: true }, canActivate: [alerteGuard('ADMIN')] },
+      { path: 'profil', component: Profil },
       { path: 'utilisateurs', component: AdminUtilisateursPage9, data: { admin: true } }
     ]
   },

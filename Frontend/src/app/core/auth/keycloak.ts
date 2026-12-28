@@ -1,4 +1,4 @@
-import { inject } from '@angular/core';
+import { inject, signal } from '@angular/core';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
 import Keycloak from 'keycloak-js';
@@ -18,6 +18,22 @@ export function demarrerKeycloak() {
       console.error('Keycloak', erreur);
       return false;
     });
+}
+
+export const erreurInscription = signal('');
+
+export async function inscrire() {
+  erreurInscription.set('');
+  try {
+    // Vérifier le realm avant de quitter la page.
+    const url = `${keycloak.authServerUrl}/realms/${keycloak.realm}/.well-known/openid-configuration`;
+    const reponse = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+    if (!reponse.ok) throw new Error();
+
+    await keycloak.register({ redirectUri: window.location.origin + '/user/dashboard' });
+  } catch {
+    erreurInscription.set("Le service d'inscription est indisponible. Veuillez réessayer dans quelques instants.");
+  }
 }
 
 export function deconnecter() {

@@ -1,3 +1,112 @@
+@font-face {
+  font-family: Poppins;
+  src: url('/polices/poppins-regular.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('/polices/poppins-bold.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+
 :host {
   display: block;
+  font-family: Poppins, 'Segoe UI', sans-serif;
+  color: #10163d;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  max-width: 960px;
+  margin: auto;
+}
+
+.panel {
+  background: white;
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: 28px;
+  box-shadow: 0 18px 44px -26px #0b3f9666;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+header span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #eaf3ff;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+header span, header p {
+  color: #0a5fe0;
+}
+
+h2, p {
+  margin: 0;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 32px;
+  margin: 24px 0;
+  padding: 24px 0;
+  border-block: 1px solid #dbe5fa;
+}
+
+dt {
+  color: #465578;
+  font-size: 14px;
+}
+
+dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+button {
+  max-width: 100%;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 24px;
+  color: white;
+  background: #0a5fe0;
+}
+
+button:hover {
+  background: #084bad;
+}
+
+button:focus-visible {
+  outline: 3px solid #10163d;
+  outline-offset: 4px;
+}
+
+button:disabled {
+  cursor: wait;
+}
+
+[role="alert"] {
+  margin-top: 16px;
+  color: #a21c30;
+}
+
+@media (max-width: 680px) {
+  dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  button {
+    width: 100%;
+  }
 }

@@ -1,3 +1,4 @@
+import { inscrire, keycloak } from '../../core/auth/keycloak';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -9,6 +10,8 @@ import { RouterLink } from '@angular/router';
     styleUrl: './home.css'
 })
 export class Home {
+    readonly keycloak = keycloak;
+    readonly inscrire = inscrire;
 
     features: string[][] = [
         [

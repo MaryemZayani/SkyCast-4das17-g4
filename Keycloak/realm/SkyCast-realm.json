@@ -27,7 +27,7 @@
   "oauth2DevicePollingInterval" : 5,
   "enabled" : true,
   "sslRequired" : "external",
-  "registrationAllowed" : false,
+  "registrationAllowed" : true,
   "registrationEmailAsUsername" : false,
   "rememberMe" : false,
   "verifyEmail" : false,
@@ -53,7 +53,7 @@
       "description" : "${role_default-roles}",
       "composite" : true,
       "composites" : {
-        "realm" : [ "offline_access", "uma_authorization" ],
+        "realm" : [ "offline_access", "uma_authorization", "USER" ],
         "client" : {
           "account" : [ "view-profile", "manage-account" ]
         }
@@ -517,6 +517,31 @@
     "notBefore" : 0,
     "groups" : [ ]
   }, {
+    "id" : "25d00b3d-c395-45d3-a2c7-8e3ad505b078",
+    "username" : "alaa",
+    "firstName" : "alaa",
+    "lastName" : "benmoussa",
+    "email" : "alaa@gmail.com",
+    "emailVerified" : false,
+    "attributes" : {
+      "locale" : [ "fr" ]
+    },
+    "enabled" : true,
+    "createdTimestamp" : 1798482890238,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "5e8a1772-58c0-4e7f-951f-663df6874ff6",
+      "type" : "password",
+      "createdDate" : 1798482890276,
+      "secretData" : "{\"value\":\"vskUE2R6sBdj4USxzmS3uE28JHZHtatyAFL/9+uhuQ0=\",\"salt\":\"DlIgYQwolCRDJLrRQ8BlUw==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-skycast" ],
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
     "id" : "a579d43f-7f64-4ba3-a57c-493016428de9",
     "username" : "amine",
     "firstName" : "Amine",
@@ -540,6 +565,56 @@
     "clientRoles" : {
       "prevision-service" : [ "user" ]
     },
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "7b08c614-69b1-47c7-8667-6ec7e68b0e24",
+    "username" : "aziz",
+    "firstName" : "aziz",
+    "lastName" : "tombari",
+    "email" : "aziztombari1@gmail.com",
+    "emailVerified" : false,
+    "attributes" : {
+      "locale" : [ "fr" ]
+    },
+    "enabled" : true,
+    "createdTimestamp" : 1798480382463,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "bfea7d05-a2dd-4961-92be-aebfa121a56c",
+      "type" : "password",
+      "createdDate" : 1798480382560,
+      "secretData" : "{\"value\":\"SYtAV29exC8XlSihlU/X1bg5ebS9k3lPQDXkvQO7lzk=\",\"salt\":\"cH7hbhgU843dtULG8r4gQg==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-skycast" ],
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "bb6429e1-45e2-4b20-a7d7-246a53824dbe",
+    "username" : "maryem",
+    "firstName" : "Maryem",
+    "lastName" : "Zayani",
+    "email" : "maryemzayani01@gmail.com",
+    "emailVerified" : false,
+    "attributes" : {
+      "locale" : [ "fr" ]
+    },
+    "enabled" : true,
+    "createdTimestamp" : 1798463588962,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "c78a0b3f-82d9-486a-b3b4-e58b4c557f8c",
+      "type" : "password",
+      "createdDate" : 1798463589030,
+      "secretData" : "{\"value\":\"O0nudLnnzXZ/gCdek5fqIUbXOJXrrqEtSp+9fMXZ5Ec=\",\"salt\":\"y/vpcOGSnMDWhF4kjgO7pA==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-skycast" ],
     "notBefore" : 0,
     "groups" : [ ]
   }, {
@@ -1654,6 +1729,10 @@
     "strictTransportSecurity" : "max-age=31536000; includeSubDomains"
   },
   "smtpServer" : { },
+  "loginTheme" : "skycast",
+  "accountTheme" : "",
+  "adminTheme" : "",
+  "emailTheme" : "",
   "eventsEnabled" : false,
   "eventsListeners" : [ "jboss-logging" ],
   "enabledEventTypes" : [ ],
@@ -1813,7 +1892,9 @@
       }
     } ]
   },
-  "internationalizationEnabled" : false,
+  "internationalizationEnabled" : true,
+  "supportedLocales" : [ "en", "fr" ],
+  "defaultLocale" : "fr",
   "authenticationFlows" : [ {
     "id" : "2415d7b5-175e-4895-b716-91f689a1a67c",
     "alias" : "Account verification options",
@@ -2526,13 +2607,19 @@
   "firstBrokerLoginFlow" : "first broker login",
   "attributes" : {
     "cibaBackchannelTokenDeliveryMode" : "poll",
-    "cibaExpiresIn" : "120",
     "cibaAuthRequestedUserHint" : "login_hint",
-    "oauth2DeviceCodeLifespan" : "600",
     "oauth2DevicePollingInterval" : "5",
-    "parRequestUriLifespan" : "60",
+    "clientOfflineSessionMaxLifespan" : "0",
+    "clientSessionIdleTimeout" : "0",
+    "clientOfflineSessionIdleTimeout" : "0",
     "cibaInterval" : "5",
-    "realmReusableOtpCode" : "false"
+    "realmReusableOtpCode" : "false",
+    "cibaExpiresIn" : "120",
+    "oauth2DeviceCodeLifespan" : "600",
+    "parRequestUriLifespan" : "60",
+    "clientSessionMaxLifespan" : "0",
+    "scimApiEnabled" : "false",
+    "darkMode" : "true"
   },
   "keycloakVersion" : "26.8.2",
   "userManagedAccessAllowed" : false,

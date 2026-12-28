@@ -1,4 +1,28 @@
 <section class="content">
   <h1>Mon profil</h1>
-  <article class="panel">Fonctionnalité à connecter au backend.</article>
+  <article class="panel">
+    <header>
+      @if (initiales) {
+        <span aria-hidden="true">{{ initiales }}</span>
+      }
+      <div>
+        <h2>{{ nomComplet || 'Non renseigné' }}</h2>
+        <p>{{ role }}</p>
+      </div>
+    </header>
+    <dl>
+      @for (champ of coordonnees; track champ.libelle) {
+        <div>
+          <dt>{{ champ.libelle }}</dt>
+          <dd>{{ champ.valeur || 'Non renseigné' }}</dd>
+        </div>
+      }
+    </dl>
+    <button type="button" (click)="modifier()" [disabled]="enCours()">
+      Modifier mes informations
+    </button>
+    @if (erreur()) {
+      <p role="alert">Impossible d’ouvrir votre compte Keycloak. Veuillez réessayer dans quelques instants.</p>
+    }
+  </article>
 </section>

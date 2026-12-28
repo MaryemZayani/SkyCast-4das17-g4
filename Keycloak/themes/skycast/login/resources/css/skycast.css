@@ -75,3 +75,19 @@
   .pf-v5-c-login__main { animation: arrivee 280ms ease-out; }
   @keyframes arrivee { from { transform: translateY(6px); opacity: .88; } }
 }
+
+.pf-v5-c-login {
+  height: auto;
+  min-height: 100vh;
+}
+#kc-register-form .kc-feedback-text {
+  color: #a11522;
+  font-size: .95rem;
+  line-height: 1.5;
+  white-space: normal;
+}
+@media (max-width: 540px), (max-height: 700px) {
+  .pf-v5-c-login { padding: 12px; }
+  .pf-v5-c-login__main::before { height: 52px; margin-top: 16px; }
+  #kc-register-form { gap: 16px; }
+}

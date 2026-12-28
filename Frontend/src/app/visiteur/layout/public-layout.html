@@ -13,9 +13,13 @@
       <strong>{{ keycloak.tokenParsed?.['preferred_username'] }}</strong>
       <button type="button" class="button" (click)="deconnecter()">Se déconnecter</button>
     } @else {
+      <button type="button" class="outline" (click)="inscrire()">S'inscrire</button>
       <a class="outline" routerLink="/user/dashboard">Espace utilisateur</a>
       <a class="button" routerLink="/admin/dashboard">Espace admin</a>
     }
   </div>
 </header>
+@if (!keycloak.authenticated && erreurInscription()) {
+  <p role="alert">{{ erreurInscription() }}</p>
+}
 <router-outlet />

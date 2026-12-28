@@ -121,3 +121,9 @@
   }
 
 }
+
+@media (max-width: 540px) {
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

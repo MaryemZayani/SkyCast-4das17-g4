@@ -29,12 +29,12 @@
   gap: 8px;
 }
 
-.navbar .actions a {
+.navbar .actions a, .navbar .actions button {
   padding: 12px 16px;
   white-space: nowrap;
 }
 
-@media (max-width: 1250px) {
+@media (max-width: 1350px) {
   .navbar {
     flex-wrap: wrap;
   }
@@ -48,3 +48,14 @@
 
 .navbar, .navbar nav { flex-wrap: wrap; }
 .actions strong { overflow-wrap: anywhere; min-width: 0; }
+
+[role="alert"] {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 12px 4%;
+  color: #941728;
+  background: #fff0f1;
+  text-align: center;
+}
