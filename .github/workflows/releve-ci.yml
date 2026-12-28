@@ -1,0 +1,77 @@
+name: CI/CD Relevé
+
+# Se lance quand releve-service change
+on:
+  push:
+    branches: [main]
+    paths: ["Backend/releve-service/**", ".github/workflows/releve-ci.yml"]
+  pull_request:
+    paths: ["Backend/releve-service/**", ".github/workflows/releve-ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  releve:
+    name: Compiler, tester et publier releve-service
+    runs-on: ubuntu-latest
+
+    # Le test demarre toute l'application : il lui faut une base et RabbitMQ
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: releve-db
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      rabbitmq:
+        image: rabbitmq:4
+        ports: ["5672:5672"]
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 10
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      # CI : compile, lance les tests et cree le jar
+      - name: Compiler et tester
+        working-directory: Backend/releve-service
+        run: mvn -B clean package
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/releve-db
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: test
+          SPRING_JPA_HIBERNATE_DDL_AUTO: update
+          EUREKA_CLIENT_ENABLED: "false"
+
+      # Le Dockerfile copie le jar cree juste avant
+      - name: Construire l'image Docker
+        run: docker build -t ghcr.io/maryemzayani/releve-service:latest Backend/releve-service
+
+      # CD : publie l'image, seulement depuis main
+      - name: Publier l'image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push ghcr.io/maryemzayani/releve-service:latest
